@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom minimalist markdown prose */
+.memo-prose {
+  line-height: 1.72;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+.memo-prose p {
+  margin-bottom: 0.5rem;
+}
+.memo-prose p:last-child {
+  margin-bottom: 0;
+}
+.memo-prose ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.memo-prose ul ul {
+  list-style-type: circle;
+  margin-top: 0.2rem;
+  margin-bottom: 0.2rem;
+}
+.memo-prose ul ul ul {
+  list-style-type: square;
+}
+.memo-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.memo-prose li {
+  margin-top: 0.18rem;
+  margin-bottom: 0.18rem;
+}
+.memo-prose h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.memo-prose h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+.memo-prose blockquote {
+  border-left: 2px solid #D1D5DB;
+  padding-left: 0.75rem;
+  color: #6B7280;
+  margin: 0.5rem 0;
+}
+.dark .memo-prose blockquote {
+  border-left-color: #374151;
+  color: #9CA3AF;
+}
+.memo-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.3rem;
+  background-color: rgba(99, 102, 241, 0.08);
+}
+.memo-prose pre {
+  background-color: #111827;
+  color: #F3F4F6;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.memo-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.memo-prose a {
+  color: #4F46E5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dark .memo-prose a {
+  color: #818CF8;
+}
+.memo-prose input[type="checkbox"] {
+  margin-right: 0.4rem;
+  accent-color: #4F46E5;
+}
+
+/* Custom Leaflet minimalist cluster & pin overrides */
+.smemo-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(79, 70, 229, 0.92);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  border: 2.5px solid #ffffff;
+  transition: transform 0.15s ease;
+}
+.smemo-cluster:hover {
+  transform: scale(1.08);
+}
+.dark .smemo-cluster {
+  border-color: #13161B;
+  background: rgba(99, 102, 241, 0.95);
+}
+
+.smemo-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #4F46E5;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+.smemo-pin.active {
+  transform: scale(1.25);
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+}
+.smemo-pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.smemo-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+/* Dark map subtle filter when using AMap light tiles in dark mode */
+.dark .amap-dark-tiles .leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}

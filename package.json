@@ -1,0 +1,16 @@
+{
+  "name": "sandox-memo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:server": "pnpm --filter @sandox-memo/server dev",
+    "dev:web": "pnpm --filter @sandox-memo/web dev",
+    "build": "pnpm --filter @sandox-memo/shared build && pnpm --filter @sandox-memo/server build && pnpm --filter @sandox-memo/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

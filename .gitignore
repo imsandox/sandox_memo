@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+local-data/
+data/
+.tmp-config/
+.tmp-local/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+import-report.json
+.DS_Store
+Thumbs.db
