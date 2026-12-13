@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'Sandox Memo',
         short_name: 'Memo',
         description: '个人时光日记与生活管理系统',
-        theme_color: '#4F46E5',
-        background_color: '#FAFAFA',
+        theme_color: '#0D9488',
+        background_color: '#F4FAF8',
         display: 'standalone',
         start_url: '/',
         icons: [

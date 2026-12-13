@@ -68,17 +68,17 @@ export const OnThisDayPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-            <CalendarHeart className="w-5 h-5 text-indigo-500" />
+            <CalendarHeart className="w-5 h-5 text-teal-500" />
             那年今日
           </h1>
-          <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-0.5">
+          <p className="text-xs text-[#526478] dark:text-gray-400 mt-0.5">
             穿越历年同一天，翻看曾经的日常与瞬间
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Date Switcher */}
-          <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] overflow-hidden text-xs tabular-nums">
+          <div className="inline-flex items-center rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] overflow-hidden text-xs tabular-nums">
             <button
               type="button"
               onClick={() => setMonthDay((md) => shiftMonthDay(md, -1))}
@@ -112,7 +112,7 @@ export const OnThisDayPage: React.FC = () => {
               setMonthDay(getTodayMonthDay());
               setWindowDays(0);
             }}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs hover:border-indigo-400 transition"
+            className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs hover:border-teal-400 transition"
           >
             回到今天
           </button>
@@ -122,8 +122,8 @@ export const OnThisDayPage: React.FC = () => {
             onClick={() => setWindowDays((w) => (w === 0 ? 3 : 0))}
             className={`px-2.5 py-1.5 rounded-lg border text-xs transition ${
               windowDays > 0
-                ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300'
-                : 'border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-gray-600 dark:text-gray-300 hover:border-indigo-400'
+                ? 'bg-teal-50 border-teal-300 text-teal-700 dark:bg-teal-950/60 dark:border-teal-700 dark:text-teal-300'
+                : 'border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-gray-600 dark:text-gray-300 hover:border-teal-400'
             }`}
           >
             前后 3 天
@@ -133,7 +133,7 @@ export const OnThisDayPage: React.FC = () => {
             type="button"
             onClick={() => void handleRandomWalk()}
             disabled={loadingRandom}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium transition"
           >
             <Shuffle className="w-3.5 h-3.5" />
             随机漫步
@@ -176,11 +176,11 @@ export const OnThisDayPage: React.FC = () => {
         <>
           {loading ? (
             <div className="py-16 flex flex-col items-center gap-2 text-gray-400">
-              <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+              <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
               <span className="text-xs">正在翻阅历年 {monthNum} 月 {dayNum} 日...</span>
             </div>
           ) : !data || data.groups.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] py-14 px-6 text-center space-y-3">
+            <div className="rounded-2xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] py-14 px-6 text-center space-y-3">
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 历年 {monthNum} 月 {dayNum} 日
                 {windowDays > 0 ? `（前后 ${windowDays} 天内）` : ''}还没有记录
@@ -190,7 +190,7 @@ export const OnThisDayPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setWindowDays(3)}
-                    className="px-3.5 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-medium hover:bg-indigo-100 transition"
+                    className="px-3.5 py-1.5 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 text-xs font-medium hover:bg-teal-100 transition"
                   >
                     查看前后 3 天
                   </button>
@@ -198,7 +198,7 @@ export const OnThisDayPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleRandomWalk()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium transition"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   随机漫步看看
@@ -210,10 +210,10 @@ export const OnThisDayPage: React.FC = () => {
               {data.groups.map((group) => (
                 <section key={group.year} className="space-y-2.5">
                   <div className="flex items-baseline gap-2.5">
-                    <h2 className="text-base font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                    <h2 className="text-base font-semibold tabular-nums text-[#0F1F33] dark:text-[#ECF4F3]">
                       {group.year} 年
                     </h2>
-                    <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium tabular-nums">
+                    <span className="text-xs text-teal-600 dark:text-teal-400 font-medium tabular-nums">
                       {group.yearsAgo === 0 ? '今年' : `${group.yearsAgo} 年前`}
                     </span>
                     <span className="text-xs text-gray-400 tabular-nums">

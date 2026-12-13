@@ -189,11 +189,11 @@ export const BackupAndMediaSection: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Media Assets Maintenance */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold flex items-center gap-1.5">
-              <HardDrive className="w-4 h-4 text-indigo-500" />
+              <HardDrive className="w-4 h-4 text-teal-500" />
               本地图片资产维护
             </h2>
             <p className="text-xs text-gray-400 mt-0.5">
@@ -204,15 +204,15 @@ export const BackupAndMediaSection: React.FC<Props> = ({
 
         {mediaStats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
-            <div className="rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
+            <div className="rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
               <div className="text-gray-400">总图片数</div>
               <div className="text-lg font-bold mt-0.5">{mediaStats.totalMedia}</div>
             </div>
-            <div className="rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
+            <div className="rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
               <div className="text-gray-400">占用空间</div>
               <div className="text-lg font-bold mt-0.5">{formatBytes(mediaStats.totalBytes)}</div>
             </div>
-            <div className="rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
+            <div className="rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
               <div className="text-gray-400">孤立图片</div>
               <div className="text-lg font-bold mt-0.5">
                 {mediaStats.orphanCount}{' '}
@@ -221,7 +221,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                 </span>
               </div>
             </div>
-            <div className="rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
+            <div className="rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] p-3 border border-gray-100 dark:border-white/5">
               <div className="text-gray-400">缺失缩略图</div>
               <div className="text-lg font-bold mt-0.5">{mediaStats.missingThumbCount}</div>
             </div>
@@ -233,7 +233,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
             type="button"
             disabled={cleaningOrphans}
             onClick={() => void handleCleanupOrphans()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-rose-400 hover:text-rose-600 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-rose-400 hover:text-rose-600 transition"
           >
             {cleaningOrphans ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -246,7 +246,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
             type="button"
             disabled={rebuildingThumbs}
             onClick={() => void handleRebuildThumbs()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 transition"
           >
             {rebuildingThumbs ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -260,7 +260,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
 
       {/* Scheduled Backup Strategy & Open Markdown Export */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3 text-xs">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3 text-xs">
           <h2 className="text-sm font-semibold">定时自动备份策略</h2>
           <div className="space-y-2.5">
             <div>
@@ -269,7 +269,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                 type="text"
                 value={cronInput}
                 onChange={(e) => setCronInput(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] font-mono"
+                className="w-full px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] font-mono"
               />
             </div>
             <div>
@@ -280,7 +280,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                 max={365}
                 value={retentionInput}
                 onChange={(e) => setRetentionInput(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] tabular-nums"
+                className="w-full px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] tabular-nums"
               />
             </div>
             <button
@@ -291,17 +291,17 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                   backupRetentionDays: Number(retentionInput) || 14,
                 })
               }
-              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+              className="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
             >
               保存定时策略
             </button>
           </div>
         </section>
 
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 flex flex-col justify-between space-y-3 text-xs">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 flex flex-col justify-between space-y-3 text-xs">
           <div>
             <h2 className="text-sm font-semibold flex items-center gap-1.5">
-              <FileArchive className="w-4 h-4 text-indigo-500" />
+              <FileArchive className="w-4 h-4 text-teal-500" />
               开放格式导出（反锁定保障）
             </h2>
             <p className="text-gray-400 mt-1 leading-relaxed">
@@ -313,7 +313,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
           <div>
             <a
               href="/api/v1/export/markdown"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-medium hover:bg-indigo-100 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 font-medium hover:bg-teal-100 transition"
             >
               <Download className="w-3.5 h-3.5" />
               导出可读 Markdown 归档 (.zip)
@@ -323,11 +323,11 @@ export const BackupAndMediaSection: React.FC<Props> = ({
       </div>
 
       {/* Full Backups & Safe Restore */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold flex items-center gap-1.5">
-              <Archive className="w-4 h-4 text-indigo-500" />
+              <Archive className="w-4 h-4 text-teal-500" />
               全量备份与安全恢复（.tar.gz）
             </h2>
             <p className="text-xs text-gray-400 mt-0.5 tabular-nums">
@@ -352,7 +352,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
               type="button"
               disabled={verifying}
               onClick={() => uploadInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 transition"
             >
               {verifying ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -371,13 +371,13 @@ export const BackupAndMediaSection: React.FC<Props> = ({
             value={backupNote}
             onChange={(e) => setBackupNote(e.target.value)}
             placeholder="备份备注（可选，如 升级前手动备份）"
-            className="flex-1 px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+            className="flex-1 px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
           />
           <button
             type="button"
             disabled={creatingBackup}
             onClick={() => void handleCreateBackup()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium transition"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-medium transition"
           >
             {creatingBackup ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -418,7 +418,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                 value={confirmWord}
                 onChange={(e) => setConfirmWord(e.target.value)}
                 placeholder="请输入 RESTORE 确认恢复"
-                className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-[#0B0D10] font-mono text-xs"
+                className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-[#0B1215] font-mono text-xs"
               />
               <button
                 type="button"
@@ -445,7 +445,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
         )}
 
         {/* Backup List */}
-        <div className="divide-y divide-[#E5E7EB] dark:divide-[#232830] text-xs">
+        <div className="divide-y divide-[#DCEAE6] dark:divide-[#1F2F36] text-xs">
           {backups.length === 0 ? (
             <div className="py-6 text-center text-gray-400">暂无备份记录，点击上方按钮立即创建</div>
           ) : (
@@ -460,7 +460,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                           ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
                           : b.kind === 'scheduled'
                             ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                            : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+                            : 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300'
                       }`}
                     >
                       {b.kind === 'pre_restore'
@@ -479,7 +479,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <a
                     href={`/api/v1/backups/${encodeURIComponent(b.id)}/download`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 transition"
                   >
                     <Download className="w-3.5 h-3.5" />
                     下载
@@ -488,7 +488,7 @@ export const BackupAndMediaSection: React.FC<Props> = ({
                     type="button"
                     disabled={verifying}
                     onClick={() => void handleVerifyExisting(b.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-amber-400 hover:text-amber-600 transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-amber-400 hover:text-amber-600 transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     恢复

@@ -73,25 +73,28 @@
   margin-bottom: 0.25rem;
 }
 .memo-prose blockquote {
-  border-left: 2px solid #D1D5DB;
+  border-left: 2px solid #99D5C9;
   padding-left: 0.75rem;
-  color: #6B7280;
+  color: #526478;
   margin: 0.5rem 0;
 }
 .dark .memo-prose blockquote {
-  border-left-color: #374151;
-  color: #9CA3AF;
+  border-left-color: #284047;
+  color: #8FA8B0;
 }
 .memo-prose code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85em;
   padding: 0.12rem 0.35rem;
   border-radius: 0.3rem;
-  background-color: rgba(99, 102, 241, 0.08);
+  background-color: rgba(13, 148, 136, 0.09);
+}
+.dark .memo-prose code {
+  background-color: rgba(45, 212, 191, 0.14);
 }
 .memo-prose pre {
-  background-color: #111827;
-  color: #F3F4F6;
+  background-color: #0F1F33;
+  color: #ECF4F3;
   padding: 0.85rem 1rem;
   border-radius: 0.6rem;
   overflow-x: auto;
@@ -105,16 +108,16 @@
   color: inherit;
 }
 .memo-prose a {
-  color: #4F46E5;
+  color: #0D9488;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .dark .memo-prose a {
-  color: #818CF8;
+  color: #2DD4BF;
 }
 .memo-prose input[type="checkbox"] {
   margin-right: 0.4rem;
-  accent-color: #4F46E5;
+  accent-color: #0D9488;
 }
 
 /* Custom Leaflet minimalist cluster & pin overrides */
@@ -123,11 +126,11 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background: rgba(79, 70, 229, 0.92);
+  background: rgba(13, 148, 136, 0.92);
   color: #ffffff;
   font-weight: 600;
   font-size: 12px;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
   border: 2.5px solid #ffffff;
   transition: transform 0.15s ease;
 }
@@ -135,17 +138,17 @@
   transform: scale(1.08);
 }
 .dark .smemo-cluster {
-  border-color: #13161B;
-  background: rgba(99, 102, 241, 0.95);
+  border-color: #111B20;
+  background: rgba(20, 184, 166, 0.95);
 }
 
 .smemo-pin {
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  background: #4F46E5;
+  background: #0D9488;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 10px rgba(15, 31, 51, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;

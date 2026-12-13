@@ -109,15 +109,15 @@ export const Layout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAFAFA] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F4FAF8] dark:bg-[#0B1215] text-[#0F1F33] dark:text-[#ECF4F3]">
       {/* Desktop Left Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen border-r border-[#E5E7EB] dark:border-[#232830] bg-white/80 dark:bg-[#13161B]/90 backdrop-blur-md transition-all duration-200 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen border-r border-[#DCEAE6] dark:border-[#1F2F36] bg-white/80 dark:bg-[#111B20]/90 backdrop-blur-md transition-all duration-200 ${
           collapsed ? 'w-[68px]' : 'w-[228px]'
         }`}
       >
         {/* Brand Header */}
-        <div className="flex items-center justify-between px-3.5 h-14 border-b border-[#E5E7EB] dark:border-[#232830]">
+        <div className="flex items-center justify-between px-3.5 h-14 border-b border-[#DCEAE6] dark:border-[#1F2F36]">
           <Link to="/" className="flex items-center gap-2.5 min-w-0">
             <img src="/icon.svg" alt="Sandox Memo" className="w-7 h-7 rounded-lg shrink-0" />
             {!collapsed && (
@@ -148,7 +148,7 @@ export const Layout: React.FC = () => {
               setEditingEntry(null);
               setComposerOpen(true);
             }}
-            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-xs transition ${
+            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium shadow-xs transition ${
               collapsed ? 'justify-center' : 'justify-between'
             }`}
             title="写日记 (快捷键 N)"
@@ -158,7 +158,7 @@ export const Layout: React.FC = () => {
               {!collapsed && <span>写日记</span>}
             </span>
             {!collapsed && (
-              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/70 text-indigo-100">
+              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-teal-500/70 text-teal-100">
                 N
               </kbd>
             )}
@@ -167,7 +167,7 @@ export const Layout: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]/70 text-xs text-gray-500 hover:border-indigo-400 dark:hover:border-indigo-500 transition ${
+            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]/70 text-xs text-gray-500 hover:border-teal-400 dark:hover:border-teal-500 transition ${
               collapsed ? 'justify-center' : 'justify-between'
             }`}
             title="全局搜索 (Ctrl/Cmd + K)"
@@ -177,7 +177,7 @@ export const Layout: React.FC = () => {
               {!collapsed && <span>全局搜索...</span>}
             </span>
             {!collapsed && (
-              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-white dark:bg-[#13161B] border border-gray-200 dark:border-gray-700 text-gray-400">
+              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-white dark:bg-[#111B20] border border-gray-200 dark:border-gray-700 text-gray-400">
                 ⌘K
               </kbd>
             )}
@@ -199,8 +199,8 @@ export const Layout: React.FC = () => {
                     collapsed ? 'justify-center' : ''
                   } ${
                     isActive
-                      ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-white/[0.05] hover:text-[#111827] dark:hover:text-[#F3F4F6]'
+                      ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-300'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-white/[0.05] hover:text-[#0F1F33] dark:hover:text-[#ECF4F3]'
                   }`
                 }
               >
@@ -223,7 +223,7 @@ export const Layout: React.FC = () => {
                   key={tag.id}
                   type="button"
                   onClick={() => navigate(`/?tags=${encodeURIComponent(tag.name)}`)}
-                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-white/[0.05] hover:text-indigo-600 dark:hover:text-indigo-300 transition"
+                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100/80 dark:hover:bg-white/[0.05] hover:text-teal-600 dark:hover:text-teal-300 transition"
                 >
                   <span className="truncate">
                     <span className="opacity-50 mr-1">#</span>
@@ -237,7 +237,7 @@ export const Layout: React.FC = () => {
         )}
 
         {/* Footer Controls */}
-        <div className="mt-auto p-2.5 border-t border-[#E5E7EB] dark:border-[#232830] flex items-center justify-between gap-1">
+        <div className="mt-auto p-2.5 border-t border-[#DCEAE6] dark:border-[#1F2F36] flex items-center justify-between gap-1">
           <button
             type="button"
             onClick={toggleTheme}
@@ -261,7 +261,7 @@ export const Layout: React.FC = () => {
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 h-13 px-4 flex items-center justify-between bg-white/90 dark:bg-[#13161B]/90 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#232830]">
+      <header className="lg:hidden sticky top-0 z-30 h-13 px-4 flex items-center justify-between bg-white/90 dark:bg-[#111B20]/90 backdrop-blur-md border-b border-[#DCEAE6] dark:border-[#1F2F36]">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="w-6 h-6 rounded-md" />
           <span className="font-semibold text-sm">{currentNav?.label ?? 'Sandox Memo'}</span>
@@ -292,7 +292,7 @@ export const Layout: React.FC = () => {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#13161B]/95 backdrop-blur-md border-t border-[#E5E7EB] dark:border-[#232830] grid grid-cols-5 items-center px-1">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#111B20]/95 backdrop-blur-md border-t border-[#DCEAE6] dark:border-[#1F2F36] grid grid-cols-5 items-center px-1">
         {[
           { to: '/', label: '时间轴', icon: BookOpen, end: true },
           { to: '/map', label: '足迹', icon: MapIcon, end: false },
@@ -306,7 +306,7 @@ export const Layout: React.FC = () => {
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition ${
                   isActive
-                    ? 'text-indigo-600 dark:text-indigo-400'
+                    ? 'text-teal-600 dark:text-teal-400'
                     : 'text-gray-500 dark:text-gray-400'
                 }`
               }
@@ -324,7 +324,7 @@ export const Layout: React.FC = () => {
               setEditingEntry(null);
               setComposerOpen(true);
             }}
-            className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-md flex items-center justify-center transition active:scale-95"
+            className="w-10 h-10 rounded-full bg-teal-600 hover:bg-teal-500 text-white shadow-md flex items-center justify-center transition active:scale-95"
             aria-label="写日记"
           >
             <Plus className="w-5 h-5" />
@@ -336,7 +336,7 @@ export const Layout: React.FC = () => {
           className={({ isActive }) =>
             `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition ${
               isActive
-                ? 'text-indigo-600 dark:text-indigo-400'
+                ? 'text-teal-600 dark:text-teal-400'
                 : 'text-gray-500 dark:text-gray-400'
             }`
           }
@@ -363,8 +363,8 @@ export const Layout: React.FC = () => {
             if (e.target === e.currentTarget) setMoreOpen(false);
           }}
         >
-          <div className="w-full rounded-t-2xl bg-white dark:bg-[#13161B] border-t border-[#E5E7EB] dark:border-[#232830] p-4 space-y-2">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB] dark:border-[#232830]">
+          <div className="w-full rounded-t-2xl bg-white dark:bg-[#111B20] border-t border-[#DCEAE6] dark:border-[#1F2F36] p-4 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-[#DCEAE6] dark:border-[#1F2F36]">
               <span className="text-sm font-semibold">更多功能</span>
               <button
                 type="button"
@@ -379,7 +379,7 @@ export const Layout: React.FC = () => {
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
             >
-              <CalendarHeart className="w-4 h-4 text-indigo-500" />
+              <CalendarHeart className="w-4 h-4 text-teal-500" />
               那年今日
             </Link>
             <Link
@@ -387,7 +387,7 @@ export const Layout: React.FC = () => {
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
             >
-              <BarChart3 className="w-4 h-4 text-indigo-500" />
+              <BarChart3 className="w-4 h-4 text-teal-500" />
               数据洞察看板
             </Link>
             <Link
@@ -395,7 +395,7 @@ export const Layout: React.FC = () => {
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
             >
-              <Trash2 className="w-4 h-4 text-indigo-500" />
+              <Trash2 className="w-4 h-4 text-teal-500" />
               回收站
             </Link>
             <Link
@@ -403,7 +403,7 @@ export const Layout: React.FC = () => {
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
             >
-              <Settings className="w-4 h-4 text-indigo-500" />
+              <Settings className="w-4 h-4 text-teal-500" />
               设置与备份
             </Link>
             <button

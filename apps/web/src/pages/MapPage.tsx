@@ -315,7 +315,7 @@ export const MapPage: React.FC = () => {
     // Route polyline (chronologically ordered)
     if (routeMode && markerCoords.length >= 2) {
       const polyline = L.polyline(markerCoords, {
-        color: '#4F46E5',
+        color: '#0D9488',
         weight: 2.5,
         opacity: 0.78,
         dashArray: '6 6',
@@ -358,10 +358,10 @@ export const MapPage: React.FC = () => {
   const renderSidePanel = () => (
     <div className="flex flex-col h-full">
       {/* Mode Switcher */}
-      <div className="p-3 border-b border-[#E5E7EB] dark:border-[#232830] space-y-2.5">
+      <div className="p-3 border-b border-[#DCEAE6] dark:border-[#1F2F36] space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+            <Calendar className="w-3.5 h-3.5 text-teal-500" />
             足迹日历联动
           </span>
           <span className="text-[11px] text-gray-400 tabular-nums">
@@ -388,8 +388,8 @@ export const MapPage: React.FC = () => {
               }}
               className={`py-1 rounded-md font-medium transition ${
                 mode === m
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                  ? 'bg-teal-600 text-white'
+                  : 'bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-950/50'
               }`}
             >
               {label}
@@ -403,14 +403,14 @@ export const MapPage: React.FC = () => {
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
-              className="flex-1 px-2 py-1 rounded border border-[#E5E7EB] dark:border-[#232830] bg-transparent text-xs tabular-nums"
+              className="flex-1 px-2 py-1 rounded border border-[#DCEAE6] dark:border-[#1F2F36] bg-transparent text-xs tabular-nums"
             />
             <span className="text-gray-400">~</span>
             <input
               type="date"
               value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
-              className="flex-1 px-2 py-1 rounded border border-[#E5E7EB] dark:border-[#232830] bg-transparent text-xs tabular-nums"
+              className="flex-1 px-2 py-1 rounded border border-[#DCEAE6] dark:border-[#1F2F36] bg-transparent text-xs tabular-nums"
             />
           </div>
         )}
@@ -450,7 +450,7 @@ export const MapPage: React.FC = () => {
                 setFocusedPoints(null);
                 setActivePointId(null);
               }}
-              className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-[11px] text-teal-600 dark:text-teal-400 hover:underline"
             >
               显示全部
             </button>
@@ -468,8 +468,8 @@ export const MapPage: React.FC = () => {
               onClick={() => handleFocusPoint(pt)}
               className={`rounded-xl p-2.5 border transition cursor-pointer ${
                 activePointId === pt.id
-                  ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
-                  : 'border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] hover:border-gray-300 dark:hover:border-[#323945]'
+                  ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/30'
+                  : 'border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] hover:border-gray-300 dark:hover:border-[#2D414A]'
               }`}
             >
               <div className="flex items-start gap-2.5">
@@ -483,7 +483,7 @@ export const MapPage: React.FC = () => {
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 text-[11px] text-gray-400 tabular-nums">
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-semibold text-teal-600 dark:text-teal-400">
                       {pt.entryDate}
                       {pt.entryTime ? ` ${pt.entryTime}` : ''}
                     </span>
@@ -493,14 +493,14 @@ export const MapPage: React.FC = () => {
                         e.stopPropagation();
                         navigate(`/?date=${pt.entryDate}`);
                       }}
-                      className="inline-flex items-center gap-0.5 text-gray-400 hover:text-indigo-600"
+                      className="inline-flex items-center gap-0.5 text-gray-400 hover:text-teal-600"
                       title="在时间轴打开当天"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   </div>
-                  <div className="text-xs font-medium text-[#111827] dark:text-[#F3F4F6] truncate mt-0.5 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-indigo-500 shrink-0" />
+                  <div className="text-xs font-medium text-[#0F1F33] dark:text-[#ECF4F3] truncate mt-0.5 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-teal-500 shrink-0" />
                     {pt.placeName || pt.city || pt.location}
                   </div>
                   {pt.excerpt && (
@@ -524,7 +524,7 @@ export const MapPage: React.FC = () => {
         {/* Floating Top Controls */}
         <div className="absolute top-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           {/* Tag Overlay Filter Pills */}
-          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/92 dark:bg-[#13161B]/92 backdrop-blur-md border border-[#E5E7EB] dark:border-[#232830] rounded-xl px-2.5 py-1.5 shadow-sm max-w-full overflow-x-auto">
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/92 dark:bg-[#111B20]/92 backdrop-blur-md border border-[#DCEAE6] dark:border-[#1F2F36] rounded-xl px-2.5 py-1.5 shadow-sm max-w-full overflow-x-auto">
             <Tag className="w-3.5 h-3.5 text-gray-400 shrink-0" />
             {tags.map((t) => {
               const active = selectedTags.includes(t.name);
@@ -535,7 +535,7 @@ export const MapPage: React.FC = () => {
                   onClick={() => toggleTag(t.name)}
                   className={`shrink-0 px-2 py-0.5 rounded-md text-xs transition ${
                     active
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-teal-600 text-white'
                       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.08]'
                   }`}
                 >
@@ -562,8 +562,8 @@ export const MapPage: React.FC = () => {
               onClick={() => setRouteMode((r) => !r)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border shadow-sm transition ${
                 routeMode
-                  ? 'bg-indigo-600 border-indigo-600 text-white'
-                  : 'bg-white/92 dark:bg-[#13161B]/92 border-[#E5E7EB] dark:border-[#232830] text-gray-700 dark:text-gray-200 hover:border-indigo-400'
+                  ? 'bg-teal-600 border-teal-600 text-white'
+                  : 'bg-white/92 dark:bg-[#111B20]/92 border-[#DCEAE6] dark:border-[#1F2F36] text-gray-700 dark:text-gray-200 hover:border-teal-400'
               }`}
               title="按时间顺序绘制行程轨迹折线"
             >
@@ -571,7 +571,7 @@ export const MapPage: React.FC = () => {
               <span className="hidden sm:inline">轨迹连线</span>
             </button>
 
-            <div className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/92 dark:bg-[#13161B]/92 border border-[#E5E7EB] dark:border-[#232830] shadow-sm text-xs">
+            <div className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/92 dark:bg-[#111B20]/92 border border-[#DCEAE6] dark:border-[#1F2F36] shadow-sm text-xs">
               <Layers className="w-3.5 h-3.5 text-gray-400" />
               <select
                 value={tileProvider}
@@ -579,13 +579,13 @@ export const MapPage: React.FC = () => {
                 className="bg-transparent focus:outline-none text-xs cursor-pointer"
                 title="切换地图底图源（自动处理 WGS-84/GCJ-02 坐标）"
               >
-                <option value="amap" className="dark:bg-[#13161B]">
+                <option value="amap" className="dark:bg-[#111B20]">
                   高德地图
                 </option>
-                <option value="carto" className="dark:bg-[#13161B]">
+                <option value="carto" className="dark:bg-[#111B20]">
                   Carto 极简
                 </option>
-                <option value="osm" className="dark:bg-[#13161B]">
+                <option value="osm" className="dark:bg-[#111B20]">
                   OpenStreetMap
                 </option>
               </select>
@@ -594,7 +594,7 @@ export const MapPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobilePanelOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-medium shadow-sm"
+              className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-medium shadow-sm"
             >
               <Calendar className="w-3.5 h-3.5" />
               日历 ({points.length})
@@ -603,8 +603,8 @@ export const MapPage: React.FC = () => {
         </div>
 
         {loading && (
-          <div className="absolute bottom-4 left-4 z-[400] px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#13161B]/90 border border-[#E5E7EB] dark:border-[#232830] text-xs flex items-center gap-1.5 shadow-sm">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500" />
+          <div className="absolute bottom-4 left-4 z-[400] px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#111B20]/90 border border-[#DCEAE6] dark:border-[#1F2F36] text-xs flex items-center gap-1.5 shadow-sm">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-500" />
             加载足迹...
           </div>
         )}
@@ -616,7 +616,7 @@ export const MapPage: React.FC = () => {
       </div>
 
       {/* Desktop Right Calendar & Entries Sidebar */}
-      <aside className="hidden lg:block w-[330px] shrink-0 border-l border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]">
+      <aside className="hidden lg:block w-[330px] shrink-0 border-l border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]">
         {renderSidePanel()}
       </aside>
 
@@ -628,8 +628,8 @@ export const MapPage: React.FC = () => {
             if (e.target === e.currentTarget) setMobilePanelOpen(false);
           }}
         >
-          <div className="w-full h-[76vh] rounded-t-2xl bg-[#FAFAFA] dark:bg-[#0B0D10] border-t border-[#E5E7EB] dark:border-[#232830] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E5E7EB] dark:border-[#232830]">
+          <div className="w-full h-[76vh] rounded-t-2xl bg-[#F4FAF8] dark:bg-[#0B1215] border-t border-[#DCEAE6] dark:border-[#1F2F36] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#DCEAE6] dark:border-[#1F2F36]">
               <span className="text-xs font-semibold">足迹日历与记录</span>
               <button
                 type="button"

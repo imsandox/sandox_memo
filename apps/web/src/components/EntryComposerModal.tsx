@@ -439,7 +439,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
       }}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] shadow-2xl flex flex-col overflow-hidden"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -449,7 +449,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E5E7EB] dark:border-[#232830]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DCEAE6] dark:border-[#1F2F36]">
           <div className="flex items-center gap-2.5">
             <span className="text-sm font-semibold">
               {isEdit ? '编辑日记' : '记录这一刻'}
@@ -458,14 +458,14 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
               type="date"
               value={entryDate}
               onChange={(e) => setEntryDate(e.target.value)}
-              className="px-2 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs tabular-nums"
+              className="px-2 py-1 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-xs tabular-nums"
             />
             <input
               type="time"
               value={entryTime}
               onChange={(e) => setEntryTime(e.target.value)}
               placeholder="可选时间"
-              className="px-2 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs tabular-nums"
+              className="px-2 py-1 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-xs tabular-nums"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -474,7 +474,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
               onClick={() => setPreviewMode((p) => !p)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition ${
                 previewMode
-                  ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300'
+                  ? 'bg-teal-50 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300'
                   : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
               }`}
             >
@@ -501,7 +501,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
 
           {/* Markdown Editor or Preview */}
           {previewMode ? (
-            <div className="min-h-[160px] rounded-xl border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]/60 p-4">
+            <div className="min-h-[160px] rounded-xl border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]/60 p-4">
               {title && <h3 className="text-base font-semibold mb-2">{title}</h3>}
               {contentMd.trim() ? (
                 <MarkdownContent content={contentMd} />
@@ -518,7 +518,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
               onPaste={handlePaste}
               rows={7}
               placeholder="写下今天发生的事...（支持 Markdown、多级列表 Tab 缩进、直接粘贴或拖拽图片，Ctrl+Enter 保存）"
-              className="w-full resize-y min-h-[150px] rounded-xl border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]/60 px-3.5 py-3 text-sm leading-relaxed focus:outline-none focus:border-indigo-500"
+              className="w-full resize-y min-h-[150px] rounded-xl border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]/60 px-3.5 py-3 text-sm leading-relaxed focus:outline-none focus:border-teal-500"
             />
           )}
 
@@ -543,12 +543,12 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                   type="button"
                   disabled={uploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] hover:border-indigo-400 text-xs font-medium transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] hover:border-teal-400 text-xs font-medium transition"
                 >
                   {uploading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-500" />
                   ) : (
-                    <ImagePlus className="w-3.5 h-3.5 text-indigo-500" />
+                    <ImagePlus className="w-3.5 h-3.5 text-teal-500" />
                   )}
                   {uploading ? '上传处理中...' : '添加图片'}
                 </button>
@@ -568,7 +568,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                 {mediaList.map((m, idx) => (
                   <div
                     key={m.id}
-                    className="group relative w-20 h-20 rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#232830] bg-gray-100 dark:bg-white/[0.04]"
+                    className="group relative w-20 h-20 rounded-lg overflow-hidden border border-[#DCEAE6] dark:border-[#1F2F36] bg-gray-100 dark:bg-white/[0.04]"
                   >
                     <img
                       src={m.thumbUrl}
@@ -616,7 +616,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
               {selectedTags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-medium"
                 >
                   #{t}
                   <button
@@ -652,7 +652,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                       key={t.id}
                       type="button"
                       onClick={() => addTag(t.name)}
-                      className="px-2 py-0.5 rounded-md text-[11px] bg-gray-100 dark:bg-white/[0.05] text-gray-600 dark:text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/50 transition"
+                      className="px-2 py-0.5 rounded-md text-[11px] bg-gray-100 dark:bg-white/[0.05] text-gray-600 dark:text-gray-400 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-950/50 transition"
                     >
                       +{t.name}
                     </button>
@@ -662,17 +662,17 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
           </div>
 
           {/* Collapsible Optional Metadata */}
-          <div className="rounded-xl border border-[#E5E7EB] dark:border-[#232830] overflow-hidden">
+          <div className="rounded-xl border border-[#DCEAE6] dark:border-[#1F2F36] overflow-hidden">
             <button
               type="button"
               onClick={() => setMetaExpanded((e) => !e)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#FAFAFA] dark:bg-[#0B0D10]/50 text-xs font-medium text-gray-600 dark:text-gray-300"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#F4FAF8] dark:bg-[#0B1215]/50 text-xs font-medium text-gray-600 dark:text-gray-300"
             >
               <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-indigo-500" />
+                <MapPin className="w-3.5 h-3.5 text-teal-500" />
                 地点与坐标、天气、标题、标星
                 {(location || weather || pinned) && (
-                  <span className="text-[11px] text-indigo-500">· 已填</span>
+                  <span className="text-[11px] text-teal-500">· 已填</span>
                 )}
               </span>
               {metaExpanded ? (
@@ -683,17 +683,17 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
             </button>
 
             {metaExpanded && (
-              <div className="p-3.5 space-y-3 text-xs border-t border-[#E5E7EB] dark:border-[#232830]">
+              <div className="p-3.5 space-y-3 text-xs border-t border-[#DCEAE6] dark:border-[#1F2F36]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="可选短标题"
-                    className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+                    className="px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
                   />
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]">
+                    <div className="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]">
                       <Cloud className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                       <input
                         type="text"
@@ -709,7 +709,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border transition shrink-0 ${
                         pinned
                           ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/50 dark:border-amber-700 dark:text-amber-300'
-                          : 'border-[#E5E7EB] dark:border-[#232830] text-gray-500'
+                          : 'border-[#DCEAE6] dark:border-[#1F2F36] text-gray-500'
                       }`}
                     >
                       <Pin className={`w-3.5 h-3.5 ${pinned ? 'fill-current' : ''}`} />
@@ -729,13 +729,13 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                         // Clear manual coords when typing a brand new place so autoGeocode can run if user submits
                       }}
                       placeholder="地点（如 泉州洛伽寺 / 家 / 示例市示例公园）"
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
                     />
                     <button
                       type="button"
                       disabled={geocoding || !location.trim()}
                       onClick={() => void handleGeocode()}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 disabled:opacity-50 shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 disabled:opacity-50 shrink-0"
                     >
                       {geocoding ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -749,8 +749,8 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                       onClick={() => setShowMapPicker((s) => !s)}
                       className={`px-2.5 py-1.5 rounded-lg border shrink-0 transition ${
                         showMapPicker
-                          ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/50 dark:border-indigo-700 dark:text-indigo-300'
-                          : 'border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400'
+                          ? 'bg-teal-50 border-teal-300 text-teal-700 dark:bg-teal-950/50 dark:border-teal-700 dark:text-teal-300'
+                          : 'border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400'
                       }`}
                     >
                       地图选点
@@ -766,7 +766,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                           key={p.id}
                           type="button"
                           onClick={() => applySavedPlace(p)}
-                          className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.06] hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/50 text-[11px] transition"
+                          className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-white/[0.06] hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-950/50 text-[11px] transition"
                         >
                           {p.alias}
                         </button>
@@ -776,7 +776,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
 
                   {/* Geocode Candidates */}
                   {geoCandidates.length > 1 && (
-                    <div className="space-y-1 bg-[#FAFAFA] dark:bg-[#0B0D10] p-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830]">
+                    <div className="space-y-1 bg-[#F4FAF8] dark:bg-[#0B1215] p-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36]">
                       <div className="text-[11px] text-gray-400">选择匹配的地理候选点：</div>
                       {geoCandidates.slice(0, 4).map((c, i) => (
                         <button
@@ -786,7 +786,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
                             applyCandidate(c);
                             setGeoCandidates([]);
                           }}
-                          className="w-full text-left px-2 py-1 rounded hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-[11px] flex items-center justify-between"
+                          className="w-full text-left px-2 py-1 rounded hover:bg-teal-50 dark:hover:bg-teal-950/40 text-[11px] flex items-center justify-between"
                         >
                           <span className="truncate">
                             {c.placeName || c.formattedAddress} ({c.city || c.province || ''})
@@ -835,7 +835,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-5 py-3 border-t border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]/60">
+        <div className="flex items-center justify-between px-5 py-3 border-t border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]/60">
           <div className="text-[11px] text-gray-400">
             {!isEdit && (contentMd || mediaList.length > 0) ? '草稿已自动暂存' : 'Ctrl/⌘ + Enter 快速保存'}
           </div>
@@ -855,7 +855,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] text-xs font-medium hover:bg-gray-100 dark:hover:bg-white/[0.05] transition"
+              className="px-3.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] text-xs font-medium hover:bg-gray-100 dark:hover:bg-white/[0.05] transition"
             >
               取消
             </button>
@@ -863,7 +863,7 @@ export const EntryComposerModal: React.FC<EntryComposerModalProps> = ({
               type="button"
               disabled={saving || uploading}
               onClick={() => void handleSubmit()}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-medium transition"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-medium transition"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isEdit ? '保存修改' : '发布日记'}

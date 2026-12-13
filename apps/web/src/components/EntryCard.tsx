@@ -67,15 +67,15 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     hasActions;
 
   return (
-    <article className="group rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] px-4 py-3.5 sm:px-5 sm:py-4 transition-colors hover:border-gray-300 dark:hover:border-[#323945]">
+    <article className="group rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] px-4 py-3.5 sm:px-5 sm:py-4 transition-colors hover:border-gray-300 dark:hover:border-[#2D414A]">
       {/* Top Meta Bar */}
       {hasMeta && (
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#6B7280] dark:text-gray-400 mb-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#526478] dark:text-gray-400 mb-2">
           {showDateBadge && (
             <button
               type="button"
               onClick={() => onDateClick?.(entry.entryDate)}
-              className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline tabular-nums"
+              className="font-medium text-teal-600 dark:text-teal-400 hover:underline tabular-nums"
             >
               {entry.entryDate}
             </button>
@@ -98,10 +98,10 @@ export const EntryCard: React.FC<EntryCardProps> = ({
                   onCityClick(entry.city);
                 }
               }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100/90 dark:bg-white/[0.05] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-300 transition max-w-[260px] truncate"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100/90 dark:bg-white/[0.05] hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-teal-600 dark:hover:text-teal-300 transition max-w-[260px] truncate"
               title={entry.location ?? entry.city ?? undefined}
             >
-              <MapPin className="w-3 h-3 shrink-0 text-indigo-500/80" />
+              <MapPin className="w-3 h-3 shrink-0 text-teal-500/80" />
               <span className="truncate">
                 {entry.city && entry.placeName && entry.placeName !== entry.city
                   ? `${entry.city} · ${entry.placeName}`
@@ -145,7 +145,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               <button
                 type="button"
                 onClick={() => onEdit(entry)}
-                className="p-1 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition"
+                className="p-1 rounded-md text-gray-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition"
                 title="编辑日记"
               >
                 <Pencil className="w-3.5 h-3.5" />
@@ -167,7 +167,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
 
       {/* Optional Title */}
       {entry.title && (
-        <h3 className="text-base font-semibold text-[#111827] dark:text-[#F3F4F6] mb-1.5">
+        <h3 className="text-base font-semibold text-[#0F1F33] dark:text-[#ECF4F3] mb-1.5">
           {entry.title}
         </h3>
       )}
@@ -187,7 +187,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               key={m.id}
               type="button"
               onClick={() => handleOpenPhoto(idx)}
-              className={`relative overflow-hidden rounded-lg bg-gray-100 dark:bg-white/[0.04] border border-black/5 dark:border-white/5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-zoom-in ${
+              className={`relative overflow-hidden rounded-lg bg-gray-100 dark:bg-white/[0.04] border border-black/5 dark:border-white/5 focus:outline-none focus:ring-2 focus:ring-teal-500/50 cursor-zoom-in ${
                 mediaCount === 1 ? 'max-h-[420px]' : 'aspect-square'
               }`}
             >
@@ -214,7 +214,7 @@ export const EntryCard: React.FC<EntryCardProps> = ({
               key={tag.id}
               type="button"
               onClick={() => onTagClick?.(tag.name)}
-              className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 transition"
+              className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-950/50 dark:hover:text-teal-300 transition"
             >
               <span className="opacity-55 mr-0.5">#</span>
               {tag.name}

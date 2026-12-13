@@ -14,6 +14,7 @@ import { createStatsRoutes } from './routes/stats.js';
 import { createSettingsRoutes } from './routes/settings.js';
 import { createBackupRoutes } from './routes/backups.js';
 import { isMaintenanceLocked } from './services/backups.js';
+import { renderSkillMarkdown } from './services/skillDoc.js';
 
 const MIME_BY_EXT: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -58,6 +59,32 @@ export function createApp(dbCtx: DbContext, config: ServerConfig): Hono<AppEnv> 
       return jsonError(c, 500, 'DB_UNAVAILABLE', 'Database health check failed');
     }
   });
+
+  // Public Agent Skill manifest (SKILL.md) for direct installation by AI Agents
+  const serveSkillDoc = (c: {
+    req: {
+      url: string;
+      header: (name: string) => string | undefined;
+      query: (name: string) => string | undefined;
+    };
+    body: (data: string, status?: 200, headers?: Record<string, string>) => Response;
+  }) => {
+    const forwardedProto = c.req.header('x-forwarded-proto')?.split(',')[0]?.trim();
+    const forwardedHost = c.req.header('x-forwarded-host')?.split(',')[0]?.trim();
+    const urlObj = new URL(c.req.url);
+    const proto = forwardedProto || urlObj.protocol.replace(/:$/, '') || 'http';
+    const host = forwardedHost || c.req.header('host') || urlObj.host;
+    const baseUrl = `${proto}://${host}`;
+    const markdown = renderSkillMarkdown(baseUrl);
+    const isDownload = c.req.query('download') === '1' || c.req.query('download') === 'true';
+    return c.body(markdown, 200, {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Content-Disposition': `${isDownload ? 'attachment' : 'inline'}; filename="SKILL.md"`,
+      'Cache-Control': 'no-cache',
+    });
+  };
+  app.get('/api/v1/skill', serveSkillDoc);
+  app.get('/api/v1/skill/SKILL.md', serveSkillDoc);
 
   // Maintenance lock middleware (reject concurrent writes during restore)
   app.use('/api/v1/*', async (c, next) => {

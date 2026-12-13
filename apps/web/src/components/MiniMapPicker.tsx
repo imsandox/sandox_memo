@@ -117,7 +117,7 @@ export const MiniMapPicker: React.FC<MiniMapPickerProps> = ({
           radius: 8,
           color: '#FFFFFF',
           weight: 2.5,
-          fillColor: '#4F46E5',
+          fillColor: '#0D9488',
           fillOpacity: 1,
         }).addTo(map);
       } else {
@@ -135,7 +135,7 @@ export const MiniMapPicker: React.FC<MiniMapPickerProps> = ({
       <div
         ref={containerRef}
         style={{ height }}
-        className={`w-full rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#232830] ${
+        className={`w-full rounded-lg overflow-hidden border border-[#DCEAE6] dark:border-[#1F2F36] ${
           tile.darkFilter ? 'amap-dark-tiles' : ''
         }`}
       />

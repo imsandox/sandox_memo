@@ -61,7 +61,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
   }, [calendarStats, year]);
 
   return (
-    <div className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-3">
+    <div className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-3">
       {/* Header */}
       <div className="flex items-center justify-between mb-2.5">
         <button
@@ -77,10 +77,10 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
           <select
             value={year}
             onChange={(e) => onMonthChange(Number(e.target.value), month)}
-            className="bg-transparent text-[#111827] dark:text-[#F3F4F6] focus:outline-none cursor-pointer"
+            className="bg-transparent text-[#0F1F33] dark:text-[#ECF4F3] focus:outline-none cursor-pointer"
           >
             {availableYears.map((y) => (
-              <option key={y} value={y} className="dark:bg-[#13161B]">
+              <option key={y} value={y} className="dark:bg-[#111B20]">
                 {y}年
               </option>
             ))}
@@ -88,7 +88,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
           <button
             type="button"
             onClick={() => onSelectMonth?.(year, month)}
-            className="px-1.5 py-0.5 rounded hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600 dark:hover:text-indigo-300 transition"
+            className="px-1.5 py-0.5 rounded hover:bg-teal-50 dark:hover:bg-teal-950/50 hover:text-teal-600 dark:hover:text-teal-300 transition"
             title="点击筛选整月"
           >
             {month}月
@@ -132,9 +132,9 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
               disabled={!hasMark && !isSelected}
               className={`relative h-7 rounded-md text-xs flex flex-col items-center justify-center transition ${
                 isSelected
-                  ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                  ? 'bg-teal-600 text-white font-semibold shadow-xs'
                   : hasMark
-                    ? 'text-[#111827] dark:text-[#F3F4F6] font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950/50 cursor-pointer'
+                    ? 'text-[#0F1F33] dark:text-[#ECF4F3] font-medium hover:bg-teal-50 dark:hover:bg-teal-950/50 cursor-pointer'
                     : 'text-gray-300 dark:text-gray-600 cursor-default'
               }`}
               title={
@@ -149,7 +149,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
                   className={`absolute bottom-0.5 w-1 h-1 rounded-full ${
                     info?.hasGeo && highlightGeoOnly
                       ? 'bg-emerald-500'
-                      : 'bg-indigo-500 dark:bg-indigo-400'
+                      : 'bg-teal-500 dark:bg-teal-400'
                   }`}
                 />
               )}

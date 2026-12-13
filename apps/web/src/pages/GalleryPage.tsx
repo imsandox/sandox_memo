@@ -141,10 +141,10 @@ export const GalleryPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-indigo-500" />
+            <ImageIcon className="w-5 h-5 text-teal-500" />
             影像时光墙
           </h1>
-          <p className="text-xs text-[#6B7280] dark:text-gray-400 tabular-nums mt-0.5">
+          <p className="text-xs text-[#526478] dark:text-gray-400 tabular-nums mt-0.5">
             {loading ? '加载中...' : `共 ${total.toLocaleString('zh-CN')} 张照片`}
           </p>
         </div>
@@ -154,7 +154,7 @@ export const GalleryPage: React.FC = () => {
           <select
             value={year ?? ''}
             onChange={(e) => setYear(e.target.value ? Number(e.target.value) : undefined)}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs focus:outline-none focus:border-indigo-500"
+            className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs focus:outline-none focus:border-teal-500"
           >
             <option value="">全部年份</option>
             {availableYears.map((y) => (
@@ -168,7 +168,7 @@ export const GalleryPage: React.FC = () => {
           <select
             value={tag}
             onChange={(e) => setTag(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs focus:outline-none focus:border-indigo-500"
+            className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs focus:outline-none focus:border-teal-500"
           >
             <option value="">全部标签</option>
             {tags.map((t) => (
@@ -182,7 +182,7 @@ export const GalleryPage: React.FC = () => {
           <select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs focus:outline-none focus:border-indigo-500"
+            className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs focus:outline-none focus:border-teal-500"
           >
             <option value="">全部城市</option>
             {(overview?.topCities ?? []).map((c) => (
@@ -200,7 +200,7 @@ export const GalleryPage: React.FC = () => {
                 setTag('');
                 setCity('');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 border border-[#E5E7EB] dark:border-[#232830]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 border border-[#DCEAE6] dark:border-[#1F2F36]"
             >
               <X className="w-3.5 h-3.5" />
               重置
@@ -208,13 +208,13 @@ export const GalleryPage: React.FC = () => {
           )}
 
           {/* View Mode Toggle */}
-          <div className="inline-flex rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] p-0.5">
+          <div className="inline-flex rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-md transition ${
                 viewMode === 'grid'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-teal-600 text-white'
                   : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
               title="等比网格"
@@ -226,7 +226,7 @@ export const GalleryPage: React.FC = () => {
               onClick={() => setViewMode('masonry')}
               className={`p-1.5 rounded-md transition ${
                 viewMode === 'masonry'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-teal-600 text-white'
                   : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
               }`}
               title="瀑布流"
@@ -240,11 +240,11 @@ export const GalleryPage: React.FC = () => {
       {/* Gallery Body */}
       {loading ? (
         <div className="py-16 flex flex-col items-center gap-2 text-gray-400">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
           <span className="text-xs">加载照片墙...</span>
         </div>
       ) : grouped.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] py-16 text-center text-sm text-gray-500">
+        <div className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] py-16 text-center text-sm text-gray-500">
           没有符合条件的照片记录
         </div>
       ) : (
@@ -325,7 +325,7 @@ export const GalleryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void loadMore()}
-                className="px-4 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs"
+                className="px-4 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs"
               >
                 加载更多
               </button>

@@ -62,27 +62,27 @@ export const TrashPage: React.FC = () => {
     <div className="max-w-[780px] mx-auto px-4 sm:px-6 py-5 lg:py-7 space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-          <Trash2 className="w-5 h-5 text-indigo-500" />
+          <Trash2 className="w-5 h-5 text-teal-500" />
           回收站
         </h1>
-        <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-0.5 tabular-nums">
+        <p className="text-xs text-[#526478] dark:text-gray-400 mt-0.5 tabular-nums">
           {loading ? '加载中...' : `共 ${total} 条已软删除的日记，可随时还原或永久清理`}
         </p>
       </div>
 
       {msg && (
-        <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 px-4 py-2 text-xs text-indigo-700 dark:text-indigo-300">
+        <div className="rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/50 px-4 py-2 text-xs text-teal-700 dark:text-teal-300">
           {msg}
         </div>
       )}
 
       {loading ? (
         <div className="py-16 flex flex-col items-center gap-2 text-gray-400">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
           <span className="text-xs">加载回收站...</span>
         </div>
       ) : entries.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] py-16 text-center text-sm text-gray-500 dark:text-gray-400">
+        <div className="rounded-2xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] py-16 text-center text-sm text-gray-500 dark:text-gray-400">
           回收站空空如也
         </div>
       ) : (
@@ -90,11 +90,11 @@ export const TrashPage: React.FC = () => {
           {entries.map((entry) => (
             <article
               key={entry.id}
-              className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4 space-y-2.5"
+              className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4 space-y-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-gray-500 tabular-nums">
-                  <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <span className="font-semibold text-[#0F1F33] dark:text-[#ECF4F3]">
                     {entry.entryDate}
                   </span>
                   {entry.entryTime && <span>{entry.entryTime}</span>}
@@ -109,7 +109,7 @@ export const TrashPage: React.FC = () => {
                     type="button"
                     disabled={busyId === entry.id}
                     onClick={() => void handleRestore(entry.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 font-medium transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-300 hover:bg-teal-100 font-medium transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     还原

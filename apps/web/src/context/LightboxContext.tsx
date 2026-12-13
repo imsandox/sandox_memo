@@ -185,7 +185,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                     closeLightbox();
                     navigate(`/?date=${dt}`);
                   }}
-                  className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition"
+                  className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   查看当天日记

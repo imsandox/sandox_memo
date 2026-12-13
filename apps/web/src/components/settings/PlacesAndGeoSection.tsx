@@ -148,10 +148,10 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
   return (
     <div className="space-y-6">
       {/* Saved Places Management */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-indigo-500" />
+            <MapPin className="w-4 h-4 text-teal-500" />
             常用地点别名（Saved Places）
           </h2>
           <p className="text-xs text-gray-400 mt-0.5">
@@ -167,14 +167,14 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
               value={alias}
               onChange={(e) => setAlias(e.target.value)}
               placeholder="别名（如 家、老家、公司）"
-              className="px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
             <input
               type="text"
               value={keywords}
               onChange={(e) => setKeywords(e.target.value)}
               placeholder="同义词（逗号分隔，如 家里,在家,某小区家）"
-              className="px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
             <div className="flex gap-1.5">
               <input
@@ -182,13 +182,13 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="详细地址（用于解析坐标）"
-                className="flex-1 px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+                className="flex-1 px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
               />
               <button
                 type="button"
                 disabled={geocodingPlace}
                 onClick={() => void handleGeocodeNewPlace()}
-                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 shrink-0"
               >
                 {geocodingPlace ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -203,7 +203,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="所属城市（如 示例市）"
-              className="px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
           </div>
 
@@ -219,14 +219,14 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
           >
             <Plus className="w-3.5 h-3.5" />
             添加常用地点
           </button>
         </form>
 
-        <div className="divide-y divide-[#E5E7EB] dark:divide-[#232830] text-xs pt-2">
+        <div className="divide-y divide-[#DCEAE6] dark:divide-[#1F2F36] text-xs pt-2">
           {places.length === 0 ? (
             <div className="py-4 text-center text-gray-400">尚未添加常用地点别名</div>
           ) : (
@@ -264,7 +264,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
       </section>
 
       {/* Missing Geocode Backfill & Manual Fix */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold">
@@ -279,7 +279,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
               type="button"
               disabled={backfilling}
               onClick={() => void handleBatchBackfill()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-medium shrink-0 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-medium shrink-0 transition"
             >
               {backfilling ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -292,7 +292,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
         </div>
 
         {fixingEntry && (
-          <div className="rounded-xl border border-indigo-300 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 space-y-3 text-xs">
+          <div className="rounded-xl border border-teal-300 dark:border-teal-800 bg-teal-50/40 dark:bg-teal-950/20 p-4 space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-semibold">
                 手动修正：{fixingEntry.entryDate} · {fixingEntry.location}
@@ -311,14 +311,14 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
                 value={fixPlaceName}
                 onChange={(e) => setFixPlaceName(e.target.value)}
                 placeholder="标准化地名（可选）"
-                className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#0B0D10]"
+                className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#0B1215]"
               />
               <input
                 type="text"
                 value={fixCity}
                 onChange={(e) => setFixCity(e.target.value)}
                 placeholder="所属城市（如 示例市）"
-                className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#0B0D10]"
+                className="px-2.5 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#0B1215]"
               />
             </div>
             <MiniMapPicker
@@ -334,7 +334,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
               type="button"
               disabled={savingFix || fixLat == null || fixLng == null}
               onClick={() => void handleSaveManualFix()}
-              className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium"
+              className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-medium"
             >
               {savingFix ? '保存中...' : '保存坐标'}
             </button>
@@ -346,12 +346,12 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
             所有含地点的日记均已具备精确坐标
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E7EB] dark:divide-[#232830] text-xs max-h-72 overflow-y-auto">
+          <div className="divide-y divide-[#DCEAE6] dark:divide-[#1F2F36] text-xs max-h-72 overflow-y-auto">
             {missingEntries.map((item) => (
               <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium tabular-nums text-indigo-600 dark:text-indigo-400">
+                    <span className="font-medium tabular-nums text-teal-600 dark:text-teal-400">
                       {item.entryDate}
                     </span>
                     <span className="truncate font-medium">{item.location}</span>
@@ -369,7 +369,7 @@ export const PlacesAndGeoSection: React.FC<Props> = ({ onFlash }) => {
                     setFixPlaceName('');
                     setFixCity(item.city || '');
                   }}
-                  className="px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232830] hover:border-indigo-400 shrink-0"
+                  className="px-2.5 py-1 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] hover:border-teal-400 shrink-0"
                 >
                   地图选点
                 </button>

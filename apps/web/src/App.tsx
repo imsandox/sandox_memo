@@ -19,8 +19,8 @@ const AppRoutes: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-2 text-gray-400 bg-[#FAFAFA] dark:bg-[#0B0D10]">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-2 text-gray-400 bg-[#F4FAF8] dark:bg-[#0B1215]">
+        <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
         <span className="text-xs">正在连接 Sandox Memo...</span>
       </div>
     );

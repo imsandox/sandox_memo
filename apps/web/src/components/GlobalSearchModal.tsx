@@ -24,7 +24,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
     regex.test(part) ? (
       <mark
         key={i}
-        className="bg-indigo-100 dark:bg-indigo-500/30 text-indigo-800 dark:text-indigo-200 rounded px-0.5"
+        className="bg-teal-100 dark:bg-teal-500/30 text-teal-800 dark:text-teal-200 rounded px-0.5"
       >
         {part}
       </mark>
@@ -145,9 +145,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
         {/* Search Input */}
-        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-[#E5E7EB] dark:border-[#232830]">
+        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-[#DCEAE6] dark:border-[#1F2F36]">
           <Search className="w-4 h-4 text-gray-400 shrink-0" />
           <input
             ref={inputRef}
@@ -158,7 +158,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               if (e.key === 'Enter') applyToTimeline();
             }}
             placeholder="搜索 13 年记忆（支持中文关键词、地点、天气）..."
-            className="flex-1 bg-transparent text-sm text-[#111827] dark:text-[#F3F4F6] placeholder:text-gray-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-[#0F1F33] dark:text-[#ECF4F3] placeholder:text-gray-400 focus:outline-none"
           />
           {q && (
             <button
@@ -175,9 +175,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Multi-dimensional Filters */}
-        <div className="px-4 py-2.5 border-b border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]/60 space-y-2">
+        <div className="px-4 py-2.5 border-b border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]/60 space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#13161B] border border-gray-200 dark:border-[#232830] px-2 py-1">
+            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#111B20] border border-gray-200 dark:border-[#1F2F36] px-2 py-1">
               <Calendar className="w-3.5 h-3.5 text-gray-400" />
               <input
                 type="text"
@@ -192,7 +192,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               />
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#13161B] border border-gray-200 dark:border-[#232830] px-2 py-1 tabular-nums">
+            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#111B20] border border-gray-200 dark:border-[#1F2F36] px-2 py-1 tabular-nums">
               <input
                 type="date"
                 value={fromDate}
@@ -216,7 +216,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               />
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#13161B] border border-gray-200 dark:border-[#232830] px-2 py-1">
+            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#111B20] border border-gray-200 dark:border-[#1F2F36] px-2 py-1">
               <MapPin className="w-3.5 h-3.5 text-gray-400" />
               <input
                 type="text"
@@ -234,10 +234,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               }
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border transition ${
                 hasMedia === true
-                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300'
+                  ? 'bg-teal-50 border-teal-300 text-teal-700 dark:bg-teal-950/60 dark:border-teal-700 dark:text-teal-300'
                   : hasMedia === false
                     ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-300'
-                    : 'bg-white dark:bg-[#13161B] border-gray-200 dark:border-[#232830] text-gray-600 dark:text-gray-400'
+                    : 'bg-white dark:bg-[#111B20] border-gray-200 dark:border-[#1F2F36] text-gray-600 dark:text-gray-400'
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -250,7 +250,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border transition ${
                 pinnedOnly
                   ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-300'
-                  : 'bg-white dark:bg-[#13161B] border-gray-200 dark:border-[#232830] text-gray-600 dark:text-gray-400'
+                  : 'bg-white dark:bg-[#111B20] border-gray-200 dark:border-[#1F2F36] text-gray-600 dark:text-gray-400'
               }`}
             >
               <Star className={`w-3.5 h-3.5 ${pinnedOnly ? 'fill-amber-400' : ''}`} />
@@ -261,7 +261,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <button
                 type="button"
                 onClick={() => setTagMode((m) => (m === 'and' ? 'or' : 'and'))}
-                className="px-2 py-1 rounded-lg border border-gray-200 dark:border-[#232830] bg-white dark:bg-[#13161B] text-gray-600 dark:text-gray-300"
+                className="px-2 py-1 rounded-lg border border-gray-200 dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-gray-600 dark:text-gray-300"
               >
                 标签逻辑：{tagMode === 'and' ? '交集 (AND)' : '并集 (OR)'}
               </button>
@@ -280,8 +280,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onClick={() => toggleTag(t.name)}
                     className={`shrink-0 px-2 py-0.5 rounded-md text-xs transition ${
                       active
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white dark:bg-[#13161B] border border-gray-200 dark:border-[#232830] text-gray-600 dark:text-gray-300 hover:border-indigo-400'
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-white dark:bg-[#111B20] border border-gray-200 dark:border-[#1F2F36] text-gray-600 dark:text-gray-300 hover:border-teal-400'
                     }`}
                   >
                     #{t.name}
@@ -293,7 +293,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Results */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#232830]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#DCEAE6] dark:divide-[#1F2F36]">
           {loading ? (
             <div className="py-10 text-center text-xs text-gray-400">正在检索...</div>
           ) : results.length === 0 ? (
@@ -315,7 +315,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 text-xs text-gray-400 mb-1 tabular-nums">
-                    <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                    <span className="font-medium text-teal-600 dark:text-teal-400">
                       {item.entryDate}
                     </span>
                     {item.city && <span>· {item.city}</span>}
@@ -328,7 +328,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       </span>
                     ))}
                   </div>
-                  <p className="text-sm text-[#111827] dark:text-[#F3F4F6] line-clamp-2">
+                  <p className="text-sm text-[#0F1F33] dark:text-[#ECF4F3] line-clamp-2">
                     {highlightMatch(item.snippet || item.contentPlain, q)}
                   </p>
                 </div>
@@ -346,12 +346,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
         {/* Footer */}
         {total > 0 && (
-          <div className="px-4 py-2.5 border-t border-[#E5E7EB] dark:border-[#232830] flex items-center justify-between text-xs bg-[#FAFAFA] dark:bg-[#0B0D10]/60">
+          <div className="px-4 py-2.5 border-t border-[#DCEAE6] dark:border-[#1F2F36] flex items-center justify-between text-xs bg-[#F4FAF8] dark:bg-[#0B1215]/60">
             <span className="text-gray-500 tabular-nums">共匹配 {total} 条记录</span>
             <button
               type="button"
               onClick={applyToTimeline}
-              className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+              className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
             >
               在时间轴中查看全部 →
             </button>

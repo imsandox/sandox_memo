@@ -42,14 +42,14 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[#FAFAFA] dark:bg-[#0B0D10]">
-      <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-7 shadow-sm">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-[#F4FAF8] dark:bg-[#0B1215]">
+      <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-7 shadow-sm">
         <div className="flex flex-col items-center text-center mb-6">
           <img src="/icon.svg" alt="Sandox Memo" className="w-12 h-12 rounded-2xl mb-3 shadow-sm" />
-          <h1 className="text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]">
+          <h1 className="text-lg font-semibold text-[#0F1F33] dark:text-[#ECF4F3]">
             {isSetup ? '初始化管理员账号' : status?.siteName || 'Sandox Memo'}
           </h1>
-          <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">
+          <p className="text-xs text-[#526478] dark:text-gray-400 mt-1">
             {isSetup
               ? '首次启动，请创建您的私密个人日记管理员账号'
               : '请登录以访问您的个人时光日记'}
@@ -70,7 +70,7 @@ export const AuthPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="sandox"
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-[#0F1F33] dark:text-[#ECF4F3] focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"
               />
             </div>
           </div>
@@ -88,7 +88,7 @@ export const AuthPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={isSetup ? '至少 8 位密码' : '输入登录密码'}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-[#0F1F33] dark:text-[#ECF4F3] focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"
               />
             </div>
           </div>
@@ -107,7 +107,7 @@ export const AuthPage: React.FC = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="再次输入密码"
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-[#111827] dark:text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-[#0F1F33] dark:text-[#ECF4F3] focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"
                 />
               </div>
             </div>
@@ -122,7 +122,7 @@ export const AuthPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-medium transition shadow-xs cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white text-sm font-medium transition shadow-xs cursor-pointer"
           >
             {submitting ? '请稍候...' : isSetup ? '完成初始化并进入' : '登录'}
           </button>

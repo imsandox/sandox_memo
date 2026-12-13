@@ -330,7 +330,7 @@ export const TimelinePage: React.FC = () => {
       />
 
       {/* Quick Presets */}
-      <div className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-3">
+      <div className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-3">
         <div className="text-[11px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">
           快捷专题
         </div>
@@ -355,7 +355,7 @@ export const TimelinePage: React.FC = () => {
               updateFilter((sp) => sp.set('hasMedia', 'true'));
               setMobileRailOpen(false);
             }}
-            className="px-2.5 py-1 rounded-lg text-xs bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-600 transition"
+            className="px-2.5 py-1 rounded-lg text-xs bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-teal-50 hover:text-teal-600 transition"
           >
             只看图文
           </button>
@@ -364,7 +364,7 @@ export const TimelinePage: React.FC = () => {
 
       {/* Year -> Month Jump Rail */}
       {calendarStats && calendarStats.years.length > 0 && (
-        <div className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-3">
+        <div className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider">
               时光轴跳转
@@ -379,7 +379,7 @@ export const TimelinePage: React.FC = () => {
                     sp.delete('date');
                   });
                 }}
-                className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="text-[11px] text-teal-600 dark:text-teal-400 hover:underline"
               >
                 全部年份
               </button>
@@ -408,7 +408,7 @@ export const TimelinePage: React.FC = () => {
                       onClick={() => handleSelectYearMonth(yObj.year)}
                       className={`flex-1 flex items-center justify-between px-2 py-1 rounded-md text-xs tabular-nums transition ${
                         isActiveYear
-                          ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold'
+                          ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-300 font-semibold'
                           : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05]'
                       }`}
                     >
@@ -429,8 +429,8 @@ export const TimelinePage: React.FC = () => {
                             onClick={() => handleSelectYearMonth(yObj.year, mObj.month)}
                             className={`px-1.5 py-1 rounded text-[11px] tabular-nums flex items-center justify-between transition ${
                               isActiveMonth
-                                ? 'bg-indigo-600 text-white font-medium'
-                                : 'bg-gray-50 dark:bg-white/[0.04] text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:text-indigo-600'
+                                ? 'bg-teal-600 text-white font-medium'
+                                : 'bg-gray-50 dark:bg-white/[0.04] text-gray-600 dark:text-gray-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 hover:text-teal-600'
                             }`}
                           >
                             <span>{mObj.month}月</span>
@@ -457,27 +457,27 @@ export const TimelinePage: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-lg font-semibold tracking-tight">时间轴</h1>
-            <p className="text-xs text-[#6B7280] dark:text-gray-400 tabular-nums mt-0.5">
+            <p className="text-xs text-[#526478] dark:text-gray-400 tabular-nums mt-0.5">
               {loading ? '正在加载...' : `共 ${total.toLocaleString('zh-CN')} 条记录`}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setMobileRailOpen(true)}
-            className="xl:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs font-medium text-gray-700 dark:text-gray-200"
+            className="xl:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs font-medium text-gray-700 dark:text-gray-200"
           >
-            <Calendar className="w-3.5 h-3.5 text-indigo-500" />
+            <Calendar className="w-3.5 h-3.5 text-teal-500" />
             日历与跳转
           </button>
         </div>
 
         {/* On This Day Banner (shown on default timeline view if today has memories) */}
         {!hasFilters && onThisDay && onThisDay.totalEntries > 0 && (
-          <div className="mb-5 rounded-xl bg-gradient-to-r from-indigo-50/90 via-white to-amber-50/70 dark:from-indigo-950/40 dark:via-[#13161B] dark:to-amber-950/20 border border-indigo-200/70 dark:border-indigo-800/40 px-4 py-3">
+          <div className="mb-5 rounded-xl bg-gradient-to-r from-teal-50/90 via-white to-amber-50/70 dark:from-teal-950/40 dark:via-[#111B20] dark:to-amber-950/20 border border-teal-200/70 dark:border-teal-800/40 px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <CalendarHeart className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+                <CalendarHeart className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                <span className="text-xs font-semibold text-teal-900 dark:text-teal-200">
                   那年今日（{onThisDay.monthDay}）
                 </span>
                 <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums truncate">
@@ -487,7 +487,7 @@ export const TimelinePage: React.FC = () => {
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to="/on-this-day"
-                  className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="text-xs font-medium text-teal-600 dark:text-teal-400 hover:underline"
                 >
                   查看全部 →
                 </Link>
@@ -501,9 +501,9 @@ export const TimelinePage: React.FC = () => {
               </div>
             </div>
             {!otdCollapsed && onThisDay.groups[0]?.entries[0] && (
-              <div className="mt-2 pt-2 border-t border-indigo-200/40 dark:border-white/10 text-xs text-gray-600 dark:text-gray-300 flex items-center justify-between gap-3">
+              <div className="mt-2 pt-2 border-t border-teal-200/40 dark:border-white/10 text-xs text-gray-600 dark:text-gray-300 flex items-center justify-between gap-3">
                 <p className="line-clamp-1">
-                  <span className="font-medium text-indigo-700 dark:text-indigo-300 mr-1.5 tabular-nums">
+                  <span className="font-medium text-teal-700 dark:text-teal-300 mr-1.5 tabular-nums">
                     {onThisDay.groups[0].year}年
                   </span>
                   {onThisDay.groups[0].entries[0].contentPlain || '（照片记录）'}
@@ -515,10 +515,10 @@ export const TimelinePage: React.FC = () => {
 
         {/* Active Filter Chips */}
         {hasFilters && (
-          <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] px-3 py-2 text-xs">
-            <Filter className="w-3.5 h-3.5 text-indigo-500 mr-0.5" />
+          <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] px-3 py-2 text-xs">
+            <Filter className="w-3.5 h-3.5 text-teal-500 mr-0.5" />
             {filterDate && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 tabular-nums">
                 日期: {filterDate}
                 <button type="button" onClick={() => updateFilter((sp) => sp.delete('date'))}>
                   <X className="w-3 h-3" />
@@ -526,7 +526,7 @@ export const TimelinePage: React.FC = () => {
               </span>
             )}
             {filterYear && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 tabular-nums">
                 时间: {filterYear}年{filterMonth ? `${filterMonth}月` : ''}
                 <button
                   type="button"
@@ -542,7 +542,7 @@ export const TimelinePage: React.FC = () => {
               </span>
             )}
             {filterQ && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">
                 关键词: {filterQ}
                 <button type="button" onClick={() => updateFilter((sp) => sp.delete('q'))}>
                   <X className="w-3 h-3" />
@@ -550,7 +550,7 @@ export const TimelinePage: React.FC = () => {
               </span>
             )}
             {filterCity && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">
                 城市: {filterCity}
                 <button type="button" onClick={() => updateFilter((sp) => sp.delete('city'))}>
                   <X className="w-3 h-3" />
@@ -560,7 +560,7 @@ export const TimelinePage: React.FC = () => {
             {filterTags.map((t) => (
               <span
                 key={t}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300"
               >
                 #{t}
                 <button
@@ -581,7 +581,7 @@ export const TimelinePage: React.FC = () => {
               </span>
             ))}
             {(filterFrom || filterTo) && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 tabular-nums">
                 范围: {filterFrom || '...'} ~ {filterTo || '...'}
                 <button
                   type="button"
@@ -605,7 +605,7 @@ export const TimelinePage: React.FC = () => {
               </span>
             )}
             {filterHasMedia !== undefined && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">
                 {filterHasMedia ? '仅图文' : '仅文字'}
                 <button type="button" onClick={() => updateFilter((sp) => sp.delete('hasMedia'))}>
                   <X className="w-3 h-3" />
@@ -625,11 +625,11 @@ export const TimelinePage: React.FC = () => {
         {/* Feed Content */}
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center gap-2 text-gray-400">
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+            <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
             <span className="text-xs">加载时光记录...</span>
           </div>
         ) : groupedDays.length === 0 ? (
-          <div className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] py-16 text-center px-6">
+          <div className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] py-16 text-center px-6">
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {hasFilters ? '当前筛选条件下没有找到日记记录' : '还没有日记数据，请先运行迁移脚本导入历史日记'}
             </p>
@@ -637,7 +637,7 @@ export const TimelinePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchParams(new URLSearchParams())}
-                className="mt-3 px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 transition"
+                className="mt-3 px-3.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-500 transition"
               >
                 返回全部时间轴
               </button>
@@ -649,9 +649,9 @@ export const TimelinePage: React.FC = () => {
               const heading = formatDateHeading(group.date);
               return (
                 <section key={group.date} className="space-y-2.5">
-                  <div className="sticky top-13 lg:top-0 z-10 py-1.5 bg-[#FAFAFA]/92 dark:bg-[#0B0D10]/92 backdrop-blur-sm flex items-center justify-between">
+                  <div className="sticky top-13 lg:top-0 z-10 py-1.5 bg-[#F4FAF8]/92 dark:bg-[#0B1215]/92 backdrop-blur-sm flex items-center justify-between">
                     <div className="flex items-baseline gap-2">
-                      <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6] tabular-nums">
+                      <h2 className="text-sm font-semibold text-[#0F1F33] dark:text-[#ECF4F3] tabular-nums">
                         {heading.full}
                       </h2>
                       <span className="text-[11px] text-gray-400 tabular-nums">
@@ -689,7 +689,7 @@ export const TimelinePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void loadMore()}
-                  className="px-4 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-white dark:bg-[#13161B] text-xs text-gray-600 dark:text-gray-300 hover:border-indigo-400 transition"
+                  className="px-4 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-white dark:bg-[#111B20] text-xs text-gray-600 dark:text-gray-300 hover:border-teal-400 transition"
                 >
                   加载更多
                 </button>
@@ -714,7 +714,7 @@ export const TimelinePage: React.FC = () => {
             if (e.target === e.currentTarget) setMobileRailOpen(false);
           }}
         >
-          <div className="w-[300px] max-w-[85vw] h-full overflow-y-auto bg-[#FAFAFA] dark:bg-[#0B0D10] p-4 border-l border-[#E5E7EB] dark:border-[#232830]">
+          <div className="w-[300px] max-w-[85vw] h-full overflow-y-auto bg-[#F4FAF8] dark:bg-[#0B1215] p-4 border-l border-[#DCEAE6] dark:border-[#1F2F36]">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-semibold">日历与时光跳转</span>
               <button

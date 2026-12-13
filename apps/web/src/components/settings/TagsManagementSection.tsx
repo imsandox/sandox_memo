@@ -106,9 +106,9 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
     <div className="space-y-5">
       {/* Create & Merge */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3">
           <h2 className="text-sm font-semibold flex items-center gap-1.5">
-            <Tag className="w-4 h-4 text-indigo-500" />
+            <Tag className="w-4 h-4 text-teal-500" />
             新建标签
           </h2>
           <form onSubmit={handleCreate} className="flex gap-2 text-xs">
@@ -118,11 +118,11 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
               onChange={(e) => setNewName(e.target.value)}
               placeholder="输入新标签名（如 摄影）"
               required
-              className="flex-1 px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="flex-1 px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
             >
               <Plus className="w-3.5 h-3.5" />
               创建
@@ -130,16 +130,16 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
           </form>
         </section>
 
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3">
           <h2 className="text-sm font-semibold flex items-center gap-1.5">
-            <GitMerge className="w-4 h-4 text-indigo-500" />
+            <GitMerge className="w-4 h-4 text-teal-500" />
             合并相近标签
           </h2>
           <form onSubmit={handleMerge} className="flex flex-wrap items-center gap-2 text-xs">
             <select
               value={mergeSource}
               onChange={(e) => setMergeSource(e.target.value)}
-              className="flex-1 min-w-[110px] px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="flex-1 min-w-[110px] px-2.5 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             >
               <option value="">源标签（将被删）</option>
               {tags.map((t) => (
@@ -152,7 +152,7 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
             <select
               value={mergeTarget}
               onChange={(e) => setMergeTarget(e.target.value)}
-              className="flex-1 min-w-[110px] px-2.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="flex-1 min-w-[110px] px-2.5 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             >
               <option value="">目标标签（保留）</option>
               {tags.map((t) => (
@@ -163,7 +163,7 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
             </select>
             <button
               type="submit"
-              className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+              className="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
             >
               合并
             </button>
@@ -172,12 +172,12 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
       </div>
 
       {/* Tag List */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">全部标签（{tags.length}）</h2>
           <span className="text-[11px] text-gray-400">置顶标签将优先显示在侧边栏与编辑器</span>
         </div>
-        <div className="divide-y divide-[#E5E7EB] dark:divide-[#232830] text-xs">
+        <div className="divide-y divide-[#DCEAE6] dark:divide-[#1F2F36] text-xs">
           {tags.map((tag) => (
             <div key={tag.id} className="py-2.5 flex items-center justify-between gap-3">
               {editingId === tag.id ? (
@@ -190,13 +190,13 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
                       if (e.key === 'Enter') void handleRename(tag.id);
                       if (e.key === 'Escape') setEditingId(null);
                     }}
-                    className="px-2.5 py-1 rounded border border-indigo-400 bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
+                    className="px-2.5 py-1 rounded border border-teal-400 bg-[#F4FAF8] dark:bg-[#0B1215] text-xs"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => void handleRename(tag.id)}
-                    className="px-2.5 py-1 rounded bg-indigo-600 text-white"
+                    className="px-2.5 py-1 rounded bg-teal-600 text-white"
                   >
                     保存
                   </button>
@@ -241,7 +241,7 @@ export const TagsManagementSection: React.FC<Props> = ({ onFlash }) => {
                     setEditingId(tag.id);
                     setEditName(tag.name);
                   }}
-                  className="px-2 py-1 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition"
+                  className="px-2 py-1 rounded-lg text-gray-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/30 transition"
                 >
                   改名
                 </button>

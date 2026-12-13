@@ -26,6 +26,7 @@ import { useTheme, type ThemeMode } from '../context/ThemeContext.js';
 import { TagsManagementSection } from '../components/settings/TagsManagementSection.js';
 import { PlacesAndGeoSection } from '../components/settings/PlacesAndGeoSection.js';
 import { BackupAndMediaSection } from '../components/settings/BackupAndMediaSection.js';
+import { ApiSkillGuide } from '../components/settings/ApiSkillGuide.js';
 
 type SettingsTab = 'general' | 'tags' | 'places' | 'backup';
 
@@ -147,16 +148,16 @@ export const SettingsPage: React.FC = () => {
     <div className="max-w-[880px] mx-auto px-4 sm:px-6 py-5 lg:py-7 space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-          <SettingsIcon className="w-5 h-5 text-indigo-500" />
+          <SettingsIcon className="w-5 h-5 text-teal-500" />
           设置、管理与备份
         </h1>
-        <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-0.5">
+        <p className="text-xs text-[#526478] dark:text-gray-400 mt-0.5">
           外观偏好、标签与常用地点管理、安全令牌以及全量备份与恢复
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#E5E7EB] dark:border-[#232830] text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#DCEAE6] dark:border-[#1F2F36] text-xs">
         {(
           [
             ['general', '常规与安全', SettingsIcon],
@@ -171,7 +172,7 @@ export const SettingsPage: React.FC = () => {
             onClick={() => setActiveTab(key)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-lg font-medium shrink-0 border-b-2 transition ${
               activeTab === key
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20'
+                ? 'border-teal-600 text-teal-600 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
                 : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
             }`}
           >
@@ -205,7 +206,7 @@ export const SettingsPage: React.FC = () => {
       {activeTab === 'general' && (
         <div className="space-y-6">
       {/* Appearance & Map Preferences */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <h2 className="text-sm font-semibold">界面与地图偏好</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -225,8 +226,8 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => setThemeMode(m)}
                   className={`py-1.5 rounded-lg border font-medium transition ${
                     themeMode === m
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'border-[#E5E7EB] dark:border-[#232830] text-gray-600 dark:text-gray-300 hover:border-indigo-400'
+                      ? 'bg-teal-600 border-teal-600 text-white'
+                      : 'border-[#DCEAE6] dark:border-[#1F2F36] text-gray-600 dark:text-gray-300 hover:border-teal-400'
                   }`}
                 >
                   {label}
@@ -248,7 +249,7 @@ export const SettingsPage: React.FC = () => {
                       mapTileProvider: e.target.value as MapTileProvider,
                     })
                   }
-                  className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-xs"
                 >
                   <option value="amap">高德地图（国内高速）</option>
                   <option value="carto">CartoDB 极简</option>
@@ -266,7 +267,7 @@ export const SettingsPage: React.FC = () => {
                       geocoderProvider: e.target.value as GeocoderProvider,
                     })
                   }
-                  className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] text-xs"
                 >
                   <option value="amap">高德地理编码（国内高精度）</option>
                   <option value="nominatim">OSM Nominatim（免 Key）</option>
@@ -278,10 +279,10 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* API Token Management */}
-      <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
+      <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold flex items-center gap-1.5">
-            <KeyRound className="w-4 h-4 text-indigo-500" />
+            <KeyRound className="w-4 h-4 text-teal-500" />
             API Token（供 CLI / AI Agent Skill 调用）
           </h2>
           <p className="text-xs text-gray-400 mt-0.5">
@@ -296,12 +297,12 @@ export const SettingsPage: React.FC = () => {
             onChange={(e) => setTokenName(e.target.value)}
             placeholder="备注名称，如 MacBook CLI / Agent Skill"
             required
-            className="flex-1 px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] focus:outline-none focus:border-indigo-500"
+            className="flex-1 px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215] focus:outline-none focus:border-teal-500"
           />
           <select
             value={tokenScope}
             onChange={(e) => setTokenScope(e.target.value as TokenScope)}
-            className="px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+            className="px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
           >
             <option value="read">read（只读查询）</option>
             <option value="write">write（读写日记）</option>
@@ -309,7 +310,7 @@ export const SettingsPage: React.FC = () => {
           </select>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
           >
             <Plus className="w-3.5 h-3.5" />
             创建 Token
@@ -317,18 +318,18 @@ export const SettingsPage: React.FC = () => {
         </form>
 
         {createdPlainToken && (
-          <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 p-3.5 space-y-2 text-xs">
-            <div className="font-semibold text-indigo-900 dark:text-indigo-200">
+          <div className="rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/60 p-3.5 space-y-2 text-xs">
+            <div className="font-semibold text-teal-900 dark:text-teal-200">
               新 Token 已生成（关闭页面后将无法再次查看明文）：
             </div>
             <div className="flex items-center gap-2">
-              <code className="flex-1 px-2.5 py-1.5 rounded bg-white dark:bg-[#0B0D10] border border-indigo-200/70 dark:border-indigo-900 font-mono text-[11px] break-all">
+              <code className="flex-1 px-2.5 py-1.5 rounded bg-white dark:bg-[#0B1215] border border-teal-200/70 dark:border-teal-900 font-mono text-[11px] break-all">
                 {createdPlainToken}
               </code>
               <button
                 type="button"
                 onClick={() => void copyText(createdPlainToken)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 text-white shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? '已复制' : '复制'}
@@ -340,7 +341,7 @@ export const SettingsPage: React.FC = () => {
           </div>
         )}
 
-        <div className="divide-y divide-[#E5E7EB] dark:divide-[#232830]">
+        <div className="divide-y divide-[#DCEAE6] dark:divide-[#1F2F36]">
           {tokens.length === 0 ? (
             <div className="py-4 text-xs text-gray-400 text-center">尚未创建 API Token</div>
           ) : (
@@ -378,13 +379,15 @@ export const SettingsPage: React.FC = () => {
             ))
           )}
         </div>
+
+        <ApiSkillGuide plainToken={createdPlainToken} />
       </section>
 
       {/* Password & Active Sessions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3">
           <h2 className="text-sm font-semibold flex items-center gap-1.5">
-            <Lock className="w-4 h-4 text-indigo-500" />
+            <Lock className="w-4 h-4 text-teal-500" />
             修改管理员密码
           </h2>
           <form onSubmit={handleChangePassword} className="space-y-3 text-xs">
@@ -394,7 +397,7 @@ export const SettingsPage: React.FC = () => {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="当前密码"
-              className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="w-full px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
             <input
               type="password"
@@ -403,21 +406,21 @@ export const SettingsPage: React.FC = () => {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="新密码（至少 8 位）"
-              className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10]"
+              className="w-full px-3 py-2 rounded-lg border border-[#DCEAE6] dark:border-[#1F2F36] bg-[#F4FAF8] dark:bg-[#0B1215]"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition"
+              className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-medium transition"
             >
               更新密码
             </button>
           </form>
         </section>
 
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-3">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold flex items-center gap-1.5">
-              <Laptop className="w-4 h-4 text-indigo-500" />
+              <Laptop className="w-4 h-4 text-teal-500" />
               活跃登录设备（{sessions.length}）
             </h2>
             {sessions.length > 1 && (
@@ -434,14 +437,14 @@ export const SettingsPage: React.FC = () => {
             {sessions.map((s) => (
               <div
                 key={s.id}
-                className="p-2.5 rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] border border-gray-100 dark:border-white/5"
+                className="p-2.5 rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] border border-gray-100 dark:border-white/5"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium truncate max-w-[200px]">
                     {s.userAgent?.slice(0, 48) || '未知浏览器'}
                   </span>
                   {s.isCurrent && (
-                    <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-300 text-[10px]">
                       当前设备
                     </span>
                   )}

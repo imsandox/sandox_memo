@@ -52,10 +52,10 @@ function buildYearGrid(year: number, days: HeatmapResponseDTO['days']) {
 
 function heatCellColor(count: number): string {
   if (count <= 0) return 'bg-gray-100 dark:bg-white/[0.05]';
-  if (count === 1) return 'bg-indigo-200 dark:bg-indigo-900/70';
-  if (count === 2) return 'bg-indigo-400 dark:bg-indigo-700';
-  if (count === 3) return 'bg-indigo-500 dark:bg-indigo-500';
-  return 'bg-indigo-700 dark:bg-indigo-400';
+  if (count === 1) return 'bg-teal-200 dark:bg-teal-900/70';
+  if (count === 2) return 'bg-teal-400 dark:bg-teal-700';
+  if (count === 3) return 'bg-teal-500 dark:bg-teal-500';
+  return 'bg-teal-700 dark:bg-teal-400';
 }
 
 export const InsightsPage: React.FC = () => {
@@ -105,7 +105,7 @@ export const InsightsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 flex flex-col items-center gap-2 text-gray-400">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+        <Loader2 className="w-6 h-6 animate-spin text-teal-500" />
         <span className="text-xs">正在汇总统计数据...</span>
       </div>
     );
@@ -157,10 +157,10 @@ export const InsightsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-indigo-500" />
+            <BarChart3 className="w-5 h-5 text-teal-500" />
             数据洞察看板
           </h1>
-          <p className="text-xs text-[#6B7280] dark:text-gray-400 tabular-nums mt-0.5">
+          <p className="text-xs text-[#526478] dark:text-gray-400 tabular-nums mt-0.5">
             {overview.firstDate && overview.lastDate
               ? `记录周期：${overview.firstDate} 至 ${overview.lastDate}`
               : '尚无日记记录'}
@@ -184,11 +184,11 @@ export const InsightsPage: React.FC = () => {
           return (
             <div
               key={kpi.label}
-              className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4"
+              className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4"
             >
-              <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-gray-400 mb-2">
+              <div className="flex items-center justify-between text-xs text-[#526478] dark:text-gray-400 mb-2">
                 <span>{kpi.label}</span>
-                <Icon className="w-4 h-4 text-indigo-500/80" />
+                <Icon className="w-4 h-4 text-teal-500/80" />
               </div>
               <div className="flex items-baseline gap-1 tabular-nums">
                 <span className="text-2xl font-bold tracking-tight">{kpi.value}</span>
@@ -201,7 +201,7 @@ export const InsightsPage: React.FC = () => {
 
       {/* 365-Day Activity Heatmap */}
       {heatmap && (
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4 sm:p-5">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
               <h2 className="text-sm font-semibold">年度活跃热力图</h2>
@@ -219,8 +219,8 @@ export const InsightsPage: React.FC = () => {
                   onClick={() => void handleYearSwitch(yr)}
                   className={`px-2 py-1 rounded-md text-xs tabular-nums transition ${
                     selectedYear === yr
-                      ? 'bg-indigo-600 text-white font-medium'
-                      : 'bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
+                      ? 'bg-teal-600 text-white font-medium'
+                      : 'bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-950/40'
                   }`}
                 >
                   {yr}
@@ -261,16 +261,16 @@ export const InsightsPage: React.FC = () => {
 
       {/* Yearly Comparison Bar Chart */}
       {overview.yearlyStats.length > 0 && (
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4 sm:p-5">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold">年度记录天数与照片数趋势</h2>
             <div className="flex items-center gap-4 text-[11px] text-gray-500">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-teal-500 inline-block" />
                 记录天数
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block" />
                 照片数
               </span>
             </div>
@@ -293,14 +293,14 @@ export const InsightsPage: React.FC = () => {
                     <div className="flex items-end gap-1 h-[126px]">
                       <div
                         style={{ height: `${dayH}px` }}
-                        className="w-3 sm:w-4 rounded-t bg-indigo-500/85 group-hover:bg-indigo-600 transition-all"
+                        className="w-3 sm:w-4 rounded-t bg-teal-500/85 group-hover:bg-teal-600 transition-all"
                       />
                       <div
                         style={{ height: `${mediaH}px` }}
-                        className="w-3 sm:w-4 rounded-t bg-emerald-500/80 group-hover:bg-emerald-600 transition-all"
+                        className="w-3 sm:w-4 rounded-t bg-sky-500/80 group-hover:bg-sky-600 transition-all"
                       />
                     </div>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums group-hover:text-indigo-600 font-medium">
+                    <span className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums group-hover:text-teal-600 font-medium">
                       {ys.year}
                     </span>
                   </button>
@@ -314,9 +314,9 @@ export const InsightsPage: React.FC = () => {
       {/* Tag Distribution & City Footprints */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Tags */}
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4 sm:p-5">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4 sm:p-5">
           <h2 className="text-sm font-semibold flex items-center gap-1.5 mb-4">
-            <Tag className="w-4 h-4 text-indigo-500" />
+            <Tag className="w-4 h-4 text-teal-500" />
             标签维度分布（{overview.topTags.length} 个标签）
           </h2>
           {overview.topTags.length === 0 ? (
@@ -331,7 +331,7 @@ export const InsightsPage: React.FC = () => {
                   className="w-full text-left group"
                 >
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-medium text-gray-700 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                    <span className="font-medium text-gray-700 dark:text-gray-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">
                       #{t.name}
                     </span>
                     <span className="text-gray-400 tabular-nums">
@@ -341,7 +341,7 @@ export const InsightsPage: React.FC = () => {
                   <div className="h-1.5 rounded-full bg-gray-100 dark:bg-white/[0.06] overflow-hidden">
                     <div
                       style={{ width: `${Math.min(100, Math.max(3, t.percentage))}%` }}
-                      className="h-full rounded-full bg-indigo-500 group-hover:bg-indigo-600 transition-all"
+                      className="h-full rounded-full bg-teal-500 group-hover:bg-teal-600 transition-all"
                     />
                   </div>
                 </button>
@@ -351,10 +351,10 @@ export const InsightsPage: React.FC = () => {
         </section>
 
         {/* Cities */}
-        <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-4 sm:p-5">
+        <section className="rounded-xl bg-white dark:bg-[#111B20] border border-[#DCEAE6] dark:border-[#1F2F36] p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-indigo-500" />
+              <MapPin className="w-4 h-4 text-teal-500" />
               足迹城市统计（{overview.topCities.length} 座城市）
             </h2>
             <span className="text-[11px] text-gray-400 tabular-nums">
@@ -368,7 +368,7 @@ export const InsightsPage: React.FC = () => {
               {overview.topCities.map((c, idx) => (
                 <div
                   key={c.city}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FAFAFA] dark:bg-white/[0.03] hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30 transition"
+                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4FAF8] dark:bg-white/[0.03] hover:bg-teal-50/70 dark:hover:bg-teal-950/30 transition"
                 >
                   <button
                     type="button"
@@ -378,7 +378,7 @@ export const InsightsPage: React.FC = () => {
                     <span className="w-5 text-xs text-gray-400 tabular-nums font-medium">
                       {idx + 1}.
                     </span>
-                    <span className="text-xs font-medium text-[#111827] dark:text-[#F3F4F6] truncate">
+                    <span className="text-xs font-medium text-[#0F1F33] dark:text-[#ECF4F3] truncate">
                       {c.city}
                     </span>
                     {c.province && c.province !== c.city && (

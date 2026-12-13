@@ -42,7 +42,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   if (!content.trim()) return null;
 
   return (
-    <div className="memo-prose text-[#111827] dark:text-[#F3F4F6]">
+    <div className="memo-prose text-[#0F1F33] dark:text-[#ECF4F3]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         urlTransform={(url) => url}
@@ -56,7 +56,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
                   <button
                     type="button"
                     onClick={() => onJumpEntry(resolvedEntryId)}
-                    className="inline-flex items-center px-1.5 py-0.5 mx-0.5 text-[0.82em] rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition cursor-pointer"
+                    className="inline-flex items-center px-1.5 py-0.5 mx-0.5 text-[0.82em] rounded bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition cursor-pointer"
                     title={`跳转至关联日记：${target}`}
                   >
                     {children}
