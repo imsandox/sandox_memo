@@ -11,16 +11,19 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Search,
   Settings,
   Sun,
+  Trash2,
   X,
 } from 'lucide-react';
-import type { TagDTO } from '@sandox-memo/shared';
+import type { EntryDTO, TagDTO } from '@sandox-memo/shared';
 import { useAuth } from '../context/AuthContext.js';
 import { useTheme } from '../context/ThemeContext.js';
 import { api } from '../lib/api.js';
 import { GlobalSearchModal } from './GlobalSearchModal.js';
+import { EntryComposerModal } from './EntryComposerModal.js';
 
 const NAV_ITEMS = [
   { to: '/', label: '时间轴', icon: BookOpen, end: true },
@@ -28,7 +31,8 @@ const NAV_ITEMS = [
   { to: '/gallery', label: '影像时光墙', icon: ImageIcon, end: false },
   { to: '/map', label: '足迹地图', icon: MapIcon, end: false },
   { to: '/insights', label: '数据看板', icon: BarChart3, end: false },
-  { to: '/settings', label: '设置与令牌', icon: Settings, end: false },
+  { to: '/trash', label: '回收站', icon: Trash2, end: false },
+  { to: '/settings', label: '设置与备份', icon: Settings, end: false },
 ];
 
 export const Layout: React.FC = () => {
@@ -39,27 +43,62 @@ export const Layout: React.FC = () => {
 
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [editingEntry, setEditingEntry] = useState<EntryDTO | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [tags, setTags] = useState<TagDTO[]>([]);
 
-  useEffect(() => {
+  const reloadTags = () => {
     api
       .getTags()
       .then((res) => setTags(res.items))
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    reloadTags();
+    const onChanged = () => reloadTags();
+    const onEditEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<EntryDTO>).detail;
+      if (detail) {
+        setEditingEntry(detail);
+        setComposerOpen(true);
+      }
+    };
+    window.addEventListener('smemo:entries-changed', onChanged);
+    window.addEventListener('smemo:edit-entry', onEditEvent);
+    return () => {
+      window.removeEventListener('smemo:entries-changed', onChanged);
+      window.removeEventListener('smemo:edit-entry', onEditEvent);
+    };
   }, []);
 
-  // Global Cmd/Ctrl + K shortcut
+  // Global Cmd/Ctrl + K and N shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'n' &&
+        !searchOpen &&
+        !composerOpen
+      ) {
+        const activeTag = (document.activeElement?.tagName ?? '').toLowerCase();
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+        e.preventDefault();
+        setEditingEntry(null);
+        setComposerOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [searchOpen, composerOpen]);
 
   const currentNav = NAV_ITEMS.find((item) =>
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
@@ -101,8 +140,30 @@ export const Layout: React.FC = () => {
           </button>
         </div>
 
-        {/* Search Trigger */}
-        <div className="px-3 pt-3 pb-2">
+        {/* Quick Capture & Search Trigger */}
+        <div className="px-3 pt-3 pb-2 space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingEntry(null);
+              setComposerOpen(true);
+            }}
+            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-xs transition ${
+              collapsed ? 'justify-center' : 'justify-between'
+            }`}
+            title="写日记 (快捷键 N)"
+          >
+            <span className="flex items-center gap-2">
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              {!collapsed && <span>写日记</span>}
+            </span>
+            {!collapsed && (
+              <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/70 text-indigo-100">
+                N
+              </kbd>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -235,8 +296,6 @@ export const Layout: React.FC = () => {
         {[
           { to: '/', label: '时间轴', icon: BookOpen, end: true },
           { to: '/map', label: '足迹', icon: MapIcon, end: false },
-          { to: '/on-this-day', label: '那年今日', icon: CalendarHeart, end: false },
-          { to: '/gallery', label: '影像', icon: ImageIcon, end: false },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -257,6 +316,34 @@ export const Layout: React.FC = () => {
             </NavLink>
           );
         })}
+
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingEntry(null);
+              setComposerOpen(true);
+            }}
+            className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-md flex items-center justify-center transition active:scale-95"
+            aria-label="写日记"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+
+        <NavLink
+          to="/gallery"
+          className={({ isActive }) =>
+            `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition ${
+              isActive
+                ? 'text-indigo-600 dark:text-indigo-400'
+                : 'text-gray-500 dark:text-gray-400'
+            }`
+          }
+        >
+          <ImageIcon className="w-4 h-4" />
+          <span>影像</span>
+        </NavLink>
 
         <button
           type="button"
@@ -288,6 +375,14 @@ export const Layout: React.FC = () => {
               </button>
             </div>
             <Link
+              to="/on-this-day"
+              onClick={() => setMoreOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
+            >
+              <CalendarHeart className="w-4 h-4 text-indigo-500" />
+              那年今日
+            </Link>
+            <Link
               to="/insights"
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
@@ -296,12 +391,20 @@ export const Layout: React.FC = () => {
               数据洞察看板
             </Link>
             <Link
+              to="/trash"
+              onClick={() => setMoreOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
+            >
+              <Trash2 className="w-4 h-4 text-indigo-500" />
+              回收站
+            </Link>
+            <Link
               to="/settings"
               onClick={() => setMoreOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.05] text-sm"
             >
               <Settings className="w-4 h-4 text-indigo-500" />
-              设置与 API 令牌
+              设置与备份
             </Link>
             <button
               type="button"
@@ -320,6 +423,20 @@ export const Layout: React.FC = () => {
 
       {/* Global Search Modal */}
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} tags={tags} />
+
+      {/* Entry Composer Modal (Create / Edit) */}
+      <EntryComposerModal
+        open={composerOpen}
+        editingEntry={editingEntry}
+        allTags={tags}
+        onClose={() => {
+          setComposerOpen(false);
+          setEditingEntry(null);
+        }}
+        onSaved={() => {
+          window.dispatchEvent(new Event('smemo:entries-changed'));
+        }}
+      />
     </div>
   );
 };

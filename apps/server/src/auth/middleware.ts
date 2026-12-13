@@ -34,7 +34,7 @@ export function hasScope(actual: TokenScope, required: TokenScope): boolean {
 
 export function jsonError(
   c: Context,
-  status: 400 | 401 | 403 | 404 | 409 | 429 | 500,
+  status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 503,
   code: string,
   message: string,
   details?: Record<string, unknown>

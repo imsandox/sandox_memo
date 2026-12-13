@@ -264,3 +264,67 @@ export interface AppSettingsDTO {
   backupRetentionDays: number;
   defaultView: 'timeline' | 'map' | 'gallery';
 }
+
+export interface MediaStatsDTO {
+  totalMedia: number;
+  totalBytes: number;
+  orphanCount: number;
+  orphanBytes: number;
+  missingThumbCount: number;
+}
+
+export interface BackfillGeocodeResultDTO {
+  processed: number;
+  resolved: number;
+  failed: number;
+  remaining: number;
+  items: Array<{
+    entryId: string;
+    entryDate: string;
+    location: string;
+    status: GeocodeStatus;
+    city: string | null;
+    placeName: string | null;
+  }>;
+}
+
+export interface MissingGeoEntryDTO {
+  id: string;
+  entryDate: string;
+  location: string;
+  city: string | null;
+  geocodeStatus: GeocodeStatus;
+  excerpt: string;
+}
+
+export type BackupKind = 'manual' | 'scheduled' | 'pre_restore';
+
+export interface BackupDTO {
+  id: string;
+  filename: string;
+  kind: BackupKind;
+  sizeBytes: number | null;
+  sha256: string | null;
+  entryCount: number | null;
+  mediaCount: number | null;
+  status: 'ready' | 'failed';
+  note: string | null;
+  createdAt: string;
+}
+
+export interface BackupVerifyPreviewDTO {
+  restoreToken: string;
+  expiresAt: string;
+  manifest: {
+    formatVersion: number;
+    appVersion: string;
+    createdAt: string;
+    entryCount: number;
+    mediaCount: number;
+    fileCount: number;
+  };
+  currentStats: {
+    entryCount: number;
+    mediaCount: number;
+  };
+}

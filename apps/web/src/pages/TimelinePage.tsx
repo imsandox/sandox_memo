@@ -25,6 +25,8 @@ export const TimelinePage: React.FC = () => {
   const navigate = useNavigate();
 
   const filterDate = searchParams.get('date') || undefined;
+  const filterFrom = searchParams.get('from') || undefined;
+  const filterTo = searchParams.get('to') || undefined;
   const filterYear = searchParams.get('year') ? Number(searchParams.get('year')) : undefined;
   const filterMonth = searchParams.get('month') ? Number(searchParams.get('month')) : undefined;
   const filterTags = useMemo(() => {
@@ -44,6 +46,8 @@ export const TimelinePage: React.FC = () => {
 
   const hasFilters = Boolean(
     filterDate ||
+      filterFrom ||
+      filterTo ||
       filterYear ||
       filterMonth ||
       filterTags.length > 0 ||
@@ -68,8 +72,15 @@ export const TimelinePage: React.FC = () => {
   const [onThisDay, setOnThisDay] = useState<OnThisDayResponseDTO | null>(null);
   const [otdCollapsed, setOtdCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onChanged = () => setRefreshTick((t) => t + 1);
+    window.addEventListener('smemo:entries-changed', onChanged);
+    return () => window.removeEventListener('smemo:entries-changed', onChanged);
+  }, []);
 
   // Load calendar stats & today's OnThisDay once
   useEffect(() => {
@@ -111,6 +122,8 @@ export const TimelinePage: React.FC = () => {
     api
       .getEntries({
         date: filterDate,
+        from: filterFrom,
+        to: filterTo,
         year: filterYear,
         month: filterMonth,
         tags: filterTags.length > 0 ? filterTags : undefined,
@@ -143,6 +156,8 @@ export const TimelinePage: React.FC = () => {
     };
   }, [
     filterDate,
+    filterFrom,
+    filterTo,
     filterYear,
     filterMonth,
     filterTags,
@@ -151,6 +166,7 @@ export const TimelinePage: React.FC = () => {
     filterQ,
     filterHasMedia,
     filterPinned,
+    refreshTick,
   ]);
 
   const loadMore = useCallback(async () => {
@@ -159,6 +175,8 @@ export const TimelinePage: React.FC = () => {
     try {
       const res = await api.getEntries({
         date: filterDate,
+        from: filterFrom,
+        to: filterTo,
         year: filterYear,
         month: filterMonth,
         tags: filterTags.length > 0 ? filterTags : undefined,
@@ -181,6 +199,8 @@ export const TimelinePage: React.FC = () => {
     nextCursor,
     loadingMore,
     filterDate,
+    filterFrom,
+    filterTo,
     filterYear,
     filterMonth,
     filterTags,
@@ -189,6 +209,7 @@ export const TimelinePage: React.FC = () => {
     filterQ,
     filterHasMedia,
     filterPinned,
+    refreshTick,
   ]);
 
   // Infinite scroll IntersectionObserver
@@ -263,6 +284,31 @@ export const TimelinePage: React.FC = () => {
     try {
       const detail = await api.getEntry(entryId);
       handleSelectDate(detail.entryDate);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleEditEntry = (entry: EntryDTO) => {
+    window.dispatchEvent(new CustomEvent('smemo:edit-entry', { detail: entry }));
+  };
+
+  const handleDeleteEntry = async (entry: EntryDTO) => {
+    if (!window.confirm(`确定将 ${entry.entryDate} 的这条日记移入回收站吗？`)) return;
+    try {
+      await api.deleteEntry(entry.id, false);
+      setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+      setTotal((t) => Math.max(0, t - 1));
+      window.dispatchEvent(new Event('smemo:entries-changed'));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleTogglePin = async (entry: EntryDTO) => {
+    try {
+      const updated = await api.updateEntry(entry.id, { pinned: !entry.pinned });
+      setEntries((prev) => prev.map((e) => (e.id === entry.id ? updated : e)));
     } catch {
       // ignore
     }
@@ -534,6 +580,30 @@ export const TimelinePage: React.FC = () => {
                 </button>
               </span>
             ))}
+            {(filterFrom || filterTo) && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 tabular-nums">
+                范围: {filterFrom || '...'} ~ {filterTo || '...'}
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateFilter((sp) => {
+                      sp.delete('from');
+                      sp.delete('to');
+                    })
+                  }
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+            {filterPinned && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                仅标星
+                <button type="button" onClick={() => updateFilter((sp) => sp.delete('pinned'))}>
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
             {filterHasMedia !== undefined && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                 {filterHasMedia ? '仅图文' : '仅文字'}
@@ -598,6 +668,9 @@ export const TimelinePage: React.FC = () => {
                         onCityClick={handleCityClick}
                         onLocationMapClick={(e) => navigate(`/map?date=${e.entryDate}`)}
                         onJumpEntry={(id) => void handleJumpEntry(id)}
+                        onEdit={handleEditEntry}
+                        onDelete={(e) => void handleDeleteEntry(e)}
+                        onTogglePin={(e) => void handleTogglePin(e)}
                       />
                     ))}
                   </div>

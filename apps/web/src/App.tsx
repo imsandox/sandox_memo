@@ -11,6 +11,7 @@ import { OnThisDayPage } from './pages/OnThisDayPage.js';
 import { GalleryPage } from './pages/GalleryPage.js';
 import { MapPage } from './pages/MapPage.js';
 import { InsightsPage } from './pages/InsightsPage.js';
+import { TrashPage } from './pages/TrashPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 
 const AppRoutes: React.FC = () => {
@@ -37,6 +38,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/insights" element={<InsightsPage />} />
+        <Route path="/trash" element={<TrashPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

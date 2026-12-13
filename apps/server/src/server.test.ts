@@ -284,4 +284,200 @@ describe('Sandox Memo Server Phase 1 API', () => {
     expect(res.candidates[0]?.provider).toBe('alias');
     expect(res.candidates[0]?.city).toBe('示例市');
   });
+
+  it('supports Phase 2 CRUD: entries, saved places, tags merge, media upload, backup & safe restore, markdown export', async () => {
+    // 1. Setup admin & login
+    await app.request('/api/v1/auth/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'admin', password: 'password123' }),
+    });
+    const loginRes = await app.request('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'admin', password: 'password123' }),
+    });
+    const cookie = loginRes.headers.get('set-cookie')!.split(';')[0]!;
+
+    // 2. Create saved place alias "家"
+    const placeRes = await app.request('/api/v1/places', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        alias: '家',
+        keywords: ['家里', '某小区家'],
+        placeName: '某小区',
+        location: '示例市某区某小区',
+        city: '示例市',
+        latitude: 30.0000,
+        longitude: 104.0000,
+      }),
+    });
+    expect(placeRes.status).toBe(201);
+
+    // 3. Upload a valid 1x1 PNG image & verify deduplication
+    const sharp = (await import('sharp')).default;
+    const pngBuf = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: { r: 79, g: 70, b: 229 } },
+    })
+      .png()
+      .toBuffer();
+
+    const fd1 = new FormData();
+    fd1.append('file', new File([new Uint8Array(pngBuf)], 'sample.png', { type: 'image/png' }));
+    const upload1 = await app.request('/api/v1/media', {
+      method: 'POST',
+      headers: { Cookie: cookie },
+      body: fd1,
+    });
+    expect(upload1.status).toBe(201);
+    const media1 = (await upload1.json()) as { id: string; width: number; height: number };
+    expect(media1.width).toBe(16);
+    expect(media1.height).toBe(16);
+
+    const fd2 = new FormData();
+    fd2.append('file', new File([new Uint8Array(pngBuf)], 'dup.png', { type: 'image/png' }));
+    const upload2 = await app.request('/api/v1/media', {
+      method: 'POST',
+      headers: { Cookie: cookie },
+      body: fd2,
+    });
+    expect(upload2.status).toBe(200);
+    const media2 = (await upload2.json()) as { id: string; deduplicated: boolean };
+    expect(media2.id).toBe(media1.id);
+    expect(media2.deduplicated).toBe(true);
+
+    // 4. Create entry with saved place alias + media + clientId idempotency
+    const createRes1 = await app.request('/api/v1/entries', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        entryDate: '2026-12-13',
+        entryTime: '18:30',
+        contentMd: '- 在家里完成了 Phase 2 测试',
+        location: '家里',
+        tags: ['工作', '开发'],
+        mediaIds: [media1.id],
+        clientId: 'idem-001',
+      }),
+    });
+    expect(createRes1.status).toBe(201);
+    const created = (await createRes1.json()) as {
+      id: string;
+      city: string;
+      latitude: number;
+      geocodeStatus: string;
+      media: Array<{ id: string }>;
+      tags: Array<{ id: number; name: string }>;
+    };
+    expect(created.city).toBe('示例市');
+    expect(created.latitude).toBeCloseTo(30.0000, 4);
+    expect(created.geocodeStatus).toBe('resolved');
+    expect(created.media).toHaveLength(1);
+    expect(created.tags).toHaveLength(2);
+
+    // Repeat with same clientId -> idempotent 200
+    const createRes2 = await app.request('/api/v1/entries', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        entryDate: '2026-12-13',
+        contentMd: 'duplicate',
+        clientId: 'idem-001',
+      }),
+    });
+    expect(createRes2.status).toBe(200);
+    expect(((await createRes2.json()) as { id: string }).id).toBe(created.id);
+
+    // 5. Merge tag "开发" into "工作"
+    const tagWork = created.tags.find((t) => t.name === '工作')!;
+    const tagDev = created.tags.find((t) => t.name === '开发')!;
+    const mergeRes = await app.request('/api/v1/tags/merge', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceTagId: tagDev.id, targetTagId: tagWork.id }),
+    });
+    expect(mergeRes.status).toBe(200);
+
+    // 6. Create full .tar.gz backup
+    const bkpRes = await app.request('/api/v1/backups', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note: '测试全量备份' }),
+    });
+    expect(bkpRes.status).toBe(201);
+    const backup = (await bkpRes.json()) as { id: string; entryCount: number; mediaCount: number };
+    expect(backup.entryCount).toBe(1);
+    expect(backup.mediaCount).toBe(1);
+
+    // 7. Export readable Markdown .zip
+    const exportRes = await app.request('/api/v1/export/markdown', {
+      headers: { Cookie: cookie },
+    });
+    expect(exportRes.status).toBe(200);
+    const zipBytes = new Uint8Array(await exportRes.arrayBuffer());
+    // ZIP magic bytes PK\x03\x04
+    expect(zipBytes[0]).toBe(0x50);
+    expect(zipBytes[1]).toBe(0x4b);
+
+    // 8. Soft-delete & permanently delete entry, then restore from backup!
+    const softDel = await app.request(`/api/v1/entries/${created.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie },
+    });
+    expect(softDel.status).toBe(200);
+
+    const restoreEntryRes = await app.request(`/api/v1/entries/${created.id}/restore`, {
+      method: 'POST',
+      headers: { Cookie: cookie },
+    });
+    expect(restoreEntryRes.status).toBe(200);
+
+    const permDel = await app.request(`/api/v1/entries/${created.id}?permanent=true`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie },
+    });
+    expect(permDel.status).toBe(200);
+
+    // Verify backup before restore
+    const verifyRes = await app.request('/api/v1/backups/verify', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ backupId: backup.id }),
+    });
+    expect(verifyRes.status).toBe(200);
+    const preview = (await verifyRes.json()) as {
+      restoreToken: string;
+      manifest: { entryCount: number };
+      currentStats: { entryCount: number };
+    };
+    expect(preview.manifest.entryCount).toBe(1);
+    expect(preview.currentStats.entryCount).toBe(0);
+
+    // Execute safe restore
+    const restoreRes = await app.request('/api/v1/backups/restore', {
+      method: 'POST',
+      headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        restoreToken: preview.restoreToken,
+        confirmWord: 'RESTORE',
+      }),
+    });
+    expect(restoreRes.status).toBe(200);
+    const restoredInfo = (await restoreRes.json()) as {
+      ok: boolean;
+      preRestoreBackup: { kind: string };
+      restoredEntries: number;
+    };
+    expect(restoredInfo.ok).toBe(true);
+    expect(restoredInfo.preRestoreBackup.kind).toBe('pre_restore');
+    expect(restoredInfo.restoredEntries).toBe(1);
+
+    // Entry is back after restore!
+    const afterList = (await (
+      await app.request('/api/v1/entries', { headers: { Cookie: cookie } })
+    ).json()) as { total: number; items: Array<{ id: string }> };
+    expect(afterList.total).toBe(1);
+    expect(afterList.items[0]?.id).toBe(created.id);
+  });
 });

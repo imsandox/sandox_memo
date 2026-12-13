@@ -9,7 +9,8 @@
   "scripts": {
     "dev:server": "pnpm --filter @sandox-memo/server dev",
     "dev:web": "pnpm --filter @sandox-memo/web dev",
-    "build": "pnpm --filter @sandox-memo/shared build && pnpm --filter @sandox-memo/server build && pnpm --filter @sandox-memo/web build",
+    "smemo": "pnpm --filter @sandox-memo/cli start --",
+    "build": "pnpm --filter @sandox-memo/shared build && pnpm --filter @sandox-memo/server build && pnpm --filter @sandox-memo/web build && pnpm --filter @sandox-memo/cli build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   }

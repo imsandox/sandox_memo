@@ -1,0 +1,30 @@
+{
+  "name": "@sandox-memo/cli",
+  "version": "0.1.0",
+  "description": "Command-line client for Sandox Memo (for humans and AI Agents/Skills)",
+  "type": "module",
+  "bin": {
+    "smemo": "./dist/index.js"
+  },
+  "main": "./dist/program.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sandox-memo/shared": "workspace:*",
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@sandox-memo/server": "workspace:*",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

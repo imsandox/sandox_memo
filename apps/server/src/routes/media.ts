@@ -10,9 +10,74 @@ import {
 import type { ServerConfig } from '../config.js';
 import type { DbContext } from '../db/client.js';
 import { jsonError, requireAuth, type AppEnv } from '../auth/middleware.js';
+import {
+  cleanupOrphanMedia,
+  deleteMediaById,
+  getMediaStats,
+  rebuildMissingThumbnails,
+  saveUploadedMedia,
+} from '../services/media.js';
 
 export function createMediaRoutes(dbCtx: DbContext, config: ServerConfig): Hono<AppEnv> {
   const router = new Hono<AppEnv>();
+
+  router.post('/media', requireAuth(dbCtx, 'write'), async (c) => {
+    const body = await c.req.parseBody();
+    const rawFile = body['file'] ?? body['image'];
+    if (!(rawFile instanceof File)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', '请上传有效的图片文件（字段名：file）');
+    }
+
+    try {
+      const arrayBuf = await rawFile.arrayBuffer();
+      const buffer = Buffer.from(arrayBuf);
+      const { media, deduplicated } = await saveUploadedMedia(dbCtx, config, {
+        name: rawFile.name || 'upload.jpg',
+        type: rawFile.type || '',
+        buffer,
+      });
+      return c.json({ ...media, deduplicated }, deduplicated ? 200 : 201);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'EMPTY_FILE') {
+        return jsonError(c, 400, 'EMPTY_FILE', '上传的文件为空');
+      }
+      if (msg.startsWith('FILE_TOO_LARGE:')) {
+        return jsonError(c, 413, 'FILE_TOO_LARGE', `单张图片不能超过 ${config.maxUploadMb}MB`);
+      }
+      if (msg === 'UNSUPPORTED_TYPE') {
+        return jsonError(
+          c,
+          400,
+          'UNSUPPORTED_TYPE',
+          '仅支持 jpg/jpeg/png/webp/gif/heic/avif 格式图片'
+        );
+      }
+      throw err;
+    }
+  });
+
+  router.get('/media/stats', requireAuth(dbCtx, 'admin'), (c) => {
+    return c.json(getMediaStats(dbCtx, config));
+  });
+
+  router.post('/media/cleanup-orphans', requireAuth(dbCtx, 'admin'), async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    const rawHours =
+      typeof body?.minAgeHours === 'number'
+        ? body.minAgeHours
+        : Number(c.req.query('minAgeHours') ?? 24);
+    const minAgeHours = Number.isFinite(rawHours) ? Math.max(0, rawHours) : 24;
+    const result = cleanupOrphanMedia(dbCtx, config, minAgeHours);
+    return c.json(result);
+  });
+
+  router.post('/media/rebuild-thumbs', requireAuth(dbCtx, 'admin'), async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    const force = Boolean(body?.force);
+    const result = await rebuildMissingThumbnails(dbCtx, config, force);
+    return c.json(result);
+  });
 
   router.get('/media', requireAuth(dbCtx, 'read'), (c) => {
     const parsed = mediaQuerySchema.safeParse({
@@ -265,6 +330,24 @@ export function createMediaRoutes(dbCtx: DbContext, config: ServerConfig): Hono<
       return jsonError(c, 403, 'FORBIDDEN', '非法文件路径');
     }
     return serveBinaryMedia(c, origFull, row.mime_type, `"orig-${row.sha256}"`);
+  });
+
+  router.delete('/media/:id', requireAuth(dbCtx, 'write'), (c) => {
+    const id = c.req.param('id');
+    const force = c.req.query('force') === 'true' || c.req.query('force') === '1';
+    const result = deleteMediaById(dbCtx, config, id, force);
+    if (!result.ok) {
+      if (result.reason === 'not_found') {
+        return jsonError(c, 404, 'NOT_FOUND', '媒体记录不存在');
+      }
+      return jsonError(
+        c,
+        409,
+        'MEDIA_IN_USE',
+        `该图片仍被 ${result.refCount} 条日记引用，无法删除（可传 ?force=true 强制删除）`
+      );
+    }
+    return c.json({ ok: true, id });
   });
 
   return router;

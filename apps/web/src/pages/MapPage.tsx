@@ -277,6 +277,22 @@ export const MapPage: React.FC = () => {
       clusterGroup.addLayer(marker);
     }
 
+    clusterGroup.on('clustermouseover', (ev: L.LeafletEvent) => {
+      const cluster = (ev as unknown as { layer: L.MarkerCluster }).layer;
+      const childPoints = cluster
+        .getAllChildMarkers()
+        .map((m) => (m as unknown as { __memoPoint?: MapPointDTO }).__memoPoint)
+        .filter((p): p is MapPointDTO => Boolean(p))
+        .sort((a, b) => b.entryDate.localeCompare(a.entryDate));
+      const photoPt = childPoints.find((p) => p.thumbMediaId);
+      const topCity = childPoints[0]?.city || childPoints[0]?.placeName || '';
+      const imgHtml = photoPt?.thumbMediaId
+        ? `<img src="/api/v1/media/${photoPt.thumbMediaId}/thumb" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;" />`
+        : '';
+      const html = `<div style="display:flex;align-items:center;gap:8px;font-size:12px;">${imgHtml}<div><div style="font-weight:600">${childPoints.length} 条足迹${topCity ? ` · ${topCity}` : ''}</div><div style="opacity:0.75;font-size:11px">${childPoints[childPoints.length - 1]?.entryDate ?? ''} ~ ${childPoints[0]?.entryDate ?? ''}</div></div></div>`;
+      cluster.bindTooltip(html, { direction: 'top', offset: [0, -16] }).openTooltip();
+    });
+
     clusterGroup.on('clusterclick', (ev: L.LeafletEvent) => {
       const cluster = (ev as unknown as { layer: L.MarkerCluster }).layer;
       const childMarkers = cluster.getAllChildMarkers();
@@ -510,7 +526,7 @@ export const MapPage: React.FC = () => {
           {/* Tag Overlay Filter Pills */}
           <div className="pointer-events-auto flex items-center gap-1.5 bg-white/92 dark:bg-[#13161B]/92 backdrop-blur-md border border-[#E5E7EB] dark:border-[#232830] rounded-xl px-2.5 py-1.5 shadow-sm max-w-full overflow-x-auto">
             <Tag className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            {tags.slice(0, 8).map((t) => {
+            {tags.map((t) => {
               const active = selectedTags.includes(t.name);
               return (
                 <button

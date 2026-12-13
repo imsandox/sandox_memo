@@ -1,19 +1,29 @@
 import { Hono } from 'hono';
 import {
+  backfillGeocodeSchema,
+  createEntrySchema,
   entriesQuerySchema,
   onThisDayQuerySchema,
   randomEntriesQuerySchema,
+  updateEntrySchema,
 } from '@sandox-memo/shared';
+import type { ServerConfig } from '../config.js';
 import type { DbContext } from '../db/client.js';
 import { jsonError, requireAuth, type AppEnv } from '../auth/middleware.js';
 import {
+  backfillGeocodeEntries,
+  createEntry,
+  deleteEntry,
   getEntryById,
+  getMissingGeoEntries,
   getOnThisDay,
   getRandomEntries,
   listEntries,
+  restoreEntry,
+  updateEntry,
 } from '../services/entries.js';
 
-export function createEntryRoutes(dbCtx: DbContext): Hono<AppEnv> {
+export function createEntryRoutes(dbCtx: DbContext, config: ServerConfig): Hono<AppEnv> {
   const router = new Hono<AppEnv>();
 
   router.get('/entries', requireAuth(dbCtx, 'read'), (c) => {
@@ -62,6 +72,31 @@ export function createEntryRoutes(dbCtx: DbContext): Hono<AppEnv> {
     return c.json(result);
   });
 
+  router.post('/entries', requireAuth(dbCtx, 'write'), async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const parsed = createEntrySchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError(
+        c,
+        400,
+        'VALIDATION_ERROR',
+        parsed.error.issues[0]?.message ?? '日记参数无效',
+        { issues: parsed.error.issues }
+      );
+    }
+
+    const data = parsed.data;
+    const hasMedia =
+      (data.mediaItems && data.mediaItems.length > 0) ||
+      (data.mediaIds && data.mediaIds.length > 0);
+    if (!data.contentMd.trim() && !hasMedia) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', '日记正文和图片不能同时为空');
+    }
+
+    const { entry, created } = await createEntry(dbCtx, config, data);
+    return c.json(entry, created ? 201 : 200);
+  });
+
   router.get('/entries/random', requireAuth(dbCtx, 'read'), (c) => {
     const parsed = randomEntriesQuerySchema.safeParse({
       limit: c.req.query('limit'),
@@ -73,6 +108,27 @@ export function createEntryRoutes(dbCtx: DbContext): Hono<AppEnv> {
     return c.json({ items });
   });
 
+  router.get('/entries/missing-geo', requireAuth(dbCtx, 'read'), (c) => {
+    const limit = Math.min(200, Math.max(1, Number(c.req.query('limit') ?? 100) || 100));
+    const items = getMissingGeoEntries(dbCtx, limit);
+    return c.json({ items, total: items.length });
+  });
+
+  router.post('/entries/backfill-geocode', requireAuth(dbCtx, 'admin'), async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    const parsed = backfillGeocodeSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', '地理补全参数无效');
+    }
+    const result = await backfillGeocodeEntries(
+      dbCtx,
+      config,
+      parsed.data.limit,
+      parsed.data.provider
+    );
+    return c.json(result);
+  });
+
   router.get('/entries/:id', requireAuth(dbCtx, 'read'), (c) => {
     const id = c.req.param('id');
     const detail = getEntryById(dbCtx, id);
@@ -80,6 +136,46 @@ export function createEntryRoutes(dbCtx: DbContext): Hono<AppEnv> {
       return jsonError(c, 404, 'NOT_FOUND', '日记条目不存在');
     }
     return c.json(detail);
+  });
+
+  router.patch('/entries/:id', requireAuth(dbCtx, 'write'), async (c) => {
+    const id = c.req.param('id');
+    const body = await c.req.json().catch(() => null);
+    const parsed = updateEntrySchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError(
+        c,
+        400,
+        'VALIDATION_ERROR',
+        parsed.error.issues[0]?.message ?? '更新参数无效',
+        { issues: parsed.error.issues }
+      );
+    }
+
+    const updated = await updateEntry(dbCtx, config, id, parsed.data);
+    if (!updated) {
+      return jsonError(c, 404, 'NOT_FOUND', '日记条目不存在或已在回收站');
+    }
+    return c.json(updated);
+  });
+
+  router.delete('/entries/:id', requireAuth(dbCtx, 'write'), (c) => {
+    const id = c.req.param('id');
+    const permanent = c.req.query('permanent') === 'true' || c.req.query('permanent') === '1';
+    const ok = deleteEntry(dbCtx, id, permanent);
+    if (!ok) {
+      return jsonError(c, 404, 'NOT_FOUND', '日记条目不存在');
+    }
+    return c.json({ ok: true, id, permanent });
+  });
+
+  router.post('/entries/:id/restore', requireAuth(dbCtx, 'write'), (c) => {
+    const id = c.req.param('id');
+    const restored = restoreEntry(dbCtx, id);
+    if (!restored) {
+      return jsonError(c, 404, 'NOT_FOUND', '回收站中未找到该日记');
+    }
+    return c.json(restored);
   });
 
   router.get('/on-this-day', requireAuth(dbCtx, 'read'), (c) => {

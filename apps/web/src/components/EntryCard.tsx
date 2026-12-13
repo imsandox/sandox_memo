@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Cloud, MapPin, Pin } from 'lucide-react';
+import { Clock, Cloud, MapPin, Pencil, Pin, Trash2 } from 'lucide-react';
 import type { EntryDTO } from '@sandox-memo/shared';
 import { useLightbox } from '../context/LightboxContext.js';
 import { MarkdownContent } from './MarkdownContent.js';
@@ -13,6 +13,9 @@ interface EntryCardProps {
   onJumpEntry?: (entryId: string) => void;
   showDateBadge?: boolean;
   onDateClick?: (date: string) => void;
+  onEdit?: (entry: EntryDTO) => void;
+  onDelete?: (entry: EntryDTO) => void;
+  onTogglePin?: (entry: EntryDTO) => void;
 }
 
 export const EntryCard: React.FC<EntryCardProps> = ({
@@ -23,6 +26,9 @@ export const EntryCard: React.FC<EntryCardProps> = ({
   onJumpEntry,
   showDateBadge = false,
   onDateClick,
+  onEdit,
+  onDelete,
+  onTogglePin,
 }) => {
   const { openLightbox } = useLightbox();
 
@@ -50,13 +56,15 @@ export const EntryCard: React.FC<EntryCardProps> = ({
     );
   };
 
+  const hasActions = Boolean(onEdit || onDelete || onTogglePin);
   const hasMeta =
     showDateBadge ||
     entry.entryTime ||
     entry.weather ||
     entry.location ||
     entry.city ||
-    entry.pinned;
+    entry.pinned ||
+    hasActions;
 
   return (
     <article className="group rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] px-4 py-3.5 sm:px-5 sm:py-4 transition-colors hover:border-gray-300 dark:hover:border-[#323945]">
@@ -115,9 +123,45 @@ export const EntryCard: React.FC<EntryCardProps> = ({
             </span>
           )}
 
-          <span className="ml-auto text-[11px] text-gray-400 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
-            {formatSourceLabel(entry.source)}
-          </span>
+          <div className="ml-auto flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+            <span className="text-[11px] text-gray-400 dark:text-gray-600 mr-1 hidden sm:inline">
+              {formatSourceLabel(entry.source)}
+            </span>
+            {onTogglePin && (
+              <button
+                type="button"
+                onClick={() => onTogglePin(entry)}
+                className={`p-1 rounded-md transition ${
+                  entry.pinned
+                    ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                    : 'text-gray-400 hover:text-amber-500 hover:bg-gray-100 dark:hover:bg-white/[0.06]'
+                }`}
+                title={entry.pinned ? '取消标星' : '标星置顶'}
+              >
+                <Pin className={`w-3.5 h-3.5 ${entry.pinned ? 'fill-current' : ''}`} />
+              </button>
+            )}
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(entry)}
+                className="p-1 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition"
+                title="编辑日记"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(entry)}
+                className="p-1 rounded-md text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                title="移入回收站"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 

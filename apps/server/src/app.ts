@@ -12,6 +12,8 @@ import { createTagRoutes } from './routes/tags.js';
 import { createMapRoutes } from './routes/map.js';
 import { createStatsRoutes } from './routes/stats.js';
 import { createSettingsRoutes } from './routes/settings.js';
+import { createBackupRoutes } from './routes/backups.js';
+import { isMaintenanceLocked } from './services/backups.js';
 
 const MIME_BY_EXT: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -57,14 +59,23 @@ export function createApp(dbCtx: DbContext, config: ServerConfig): Hono<AppEnv> 
     }
   });
 
+  // Maintenance lock middleware (reject concurrent writes during restore)
+  app.use('/api/v1/*', async (c, next) => {
+    if (isMaintenanceLocked() && c.req.method !== 'GET' && !c.req.path.endsWith('/backups/restore')) {
+      return jsonError(c, 503, 'MAINTENANCE_LOCKED', '系统正在执行安全恢复，请稍后再试');
+    }
+    await next();
+  });
+
   // Mount API v1 routes
   app.route('/api/v1', createAuthRoutes(dbCtx, config));
-  app.route('/api/v1', createEntryRoutes(dbCtx));
+  app.route('/api/v1', createEntryRoutes(dbCtx, config));
   app.route('/api/v1', createMediaRoutes(dbCtx, config));
   app.route('/api/v1', createTagRoutes(dbCtx));
   app.route('/api/v1', createMapRoutes(dbCtx, config));
   app.route('/api/v1', createStatsRoutes(dbCtx));
   app.route('/api/v1', createSettingsRoutes(dbCtx, config));
+  app.route('/api/v1', createBackupRoutes(dbCtx, config));
 
   // Unmatched API route -> JSON 404
   app.all('/api/*', (c) => {

@@ -1,0 +1,35 @@
+services:
+  sandox-memo:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: sandox-memo:latest
+    container_name: sandox-memo
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Shanghai
+      - PORT=3000
+      - DATA_DIR=/data
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-20}
+      - BACKUP_CRON=${BACKUP_CRON:-0 3 * * *}
+      - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}
+      # 地理编码与地图底图配置（可选：amap 国内高精度 | nominatim 免费免 Key）
+      - GEOCODER_PROVIDER=${GEOCODER_PROVIDER:-nominatim}
+      - AMAP_API_KEY=${AMAP_API_KEY:-}
+      - MAP_TILE_PROVIDER=${MAP_TILE_PROVIDER:-amap}
+      # 生产环境通过 HTTPS 反向代理访问时建议开启 COOKIE_SECURE=true
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      # 首次启动可选静默初始化管理员账号（初始化完成后可移除）
+      # - INITIAL_ADMIN_USER=sandox
+      # - INITIAL_ADMIN_PASSWORD=change_me_immediately
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,5 +1,9 @@
+import { ulid } from 'ulid';
 import {
   buildExcerpt,
+  extractCityFromLocation,
+  markdownToPlainText,
+  type BackfillGeocodeResultDTO,
   type EntryDetailDTO,
   type EntryDTO,
   type EntrySource,
@@ -7,12 +11,16 @@ import {
   type LegacyMeta,
   type MapPointDTO,
   type MediaDTO,
+  type MissingGeoEntryDTO,
   type OnThisDayGroupDTO,
   type OnThisDayResponseDTO,
   type PaginatedResponse,
   type TagDTO,
 } from '@sandox-memo/shared';
+import type { ServerConfig } from '../config.js';
 import type { DbContext } from '../db/client.js';
+import { geocodeLocation } from './geocoder.js';
+import { getAppSettings } from './settings.js';
 
 interface EntryRow {
   id: string;
@@ -623,4 +631,601 @@ export function getMapPoints(
     mediaCount: r.media_count,
     tags: tagMap.get(r.id) ?? [],
   }));
+}
+
+export interface CreateEntryInput {
+  entryDate: string;
+  entryTime?: string | null;
+  title?: string | null;
+  contentMd: string;
+  weather?: string | null;
+  location?: string | null;
+  placeName?: string | null;
+  country?: string | null;
+  province?: string | null;
+  city?: string | null;
+  district?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  autoGeocode?: boolean;
+  tags?: string[];
+  mediaIds?: string[];
+  mediaItems?: Array<{ mediaId: string; caption?: string | null; displayWidth?: number | null }>;
+  pinned?: boolean;
+  source?: EntrySource;
+  clientId?: string;
+}
+
+export interface UpdateEntryInput {
+  entryDate?: string;
+  entryTime?: string | null;
+  title?: string | null;
+  contentMd?: string;
+  weather?: string | null;
+  location?: string | null;
+  placeName?: string | null;
+  country?: string | null;
+  province?: string | null;
+  city?: string | null;
+  district?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  autoGeocode?: boolean;
+  tags?: string[];
+  mediaIds?: string[];
+  mediaItems?: Array<{ mediaId: string; caption?: string | null; displayWidth?: number | null }>;
+  pinned?: boolean;
+}
+
+function normalizeTagNames(tags: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of tags) {
+    const cleaned = raw.trim().replace(/^#(?:log\/)?/, '').trim();
+    if (!cleaned || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    out.push(cleaned);
+  }
+  return out;
+}
+
+function syncEntryTags(dbCtx: DbContext, entryId: string, tagNames: string[], now: string): void {
+  const cleaned = normalizeTagNames(tagNames);
+  dbCtx.sqlite.prepare('DELETE FROM entry_tags WHERE entry_id = ?').run(entryId);
+  const insertTag = dbCtx.sqlite.prepare(
+    'INSERT OR IGNORE INTO tags (name, created_at) VALUES (?, ?)'
+  );
+  const selectTag = dbCtx.sqlite.prepare('SELECT id FROM tags WHERE name = ? LIMIT 1');
+  const linkTag = dbCtx.sqlite.prepare(
+    'INSERT OR IGNORE INTO entry_tags (entry_id, tag_id) VALUES (?, ?)'
+  );
+
+  for (const name of cleaned) {
+    insertTag.run(name, now);
+    const row = selectTag.get(name) as { id: number } | undefined;
+    if (row) {
+      linkTag.run(entryId, row.id);
+    }
+  }
+}
+
+function syncEntryMedia(
+  dbCtx: DbContext,
+  entryId: string,
+  items: Array<{ mediaId: string; caption?: string | null; displayWidth?: number | null }>
+): void {
+  dbCtx.sqlite.prepare('DELETE FROM entry_media WHERE entry_id = ?').run(entryId);
+  const existsStmt = dbCtx.sqlite.prepare('SELECT id FROM media WHERE id = ? LIMIT 1');
+  const linkStmt = dbCtx.sqlite.prepare(
+    `INSERT OR IGNORE INTO entry_media (entry_id, media_id, caption, display_width, sort_order)
+     VALUES (?, ?, ?, ?, ?)`
+  );
+
+  const seen = new Set<string>();
+  let order = 0;
+  for (const item of items) {
+    if (!item.mediaId || seen.has(item.mediaId)) continue;
+    const exists = existsStmt.get(item.mediaId);
+    if (!exists) continue;
+    seen.add(item.mediaId);
+    linkStmt.run(
+      entryId,
+      item.mediaId,
+      item.caption ?? null,
+      item.displayWidth ?? null,
+      order++
+    );
+  }
+}
+
+async function resolveGeoFields(
+  dbCtx: DbContext,
+  config: ServerConfig,
+  params: {
+    location: string | null;
+    placeName: string | null;
+    country: string | null;
+    province: string | null;
+    city: string | null;
+    district: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    autoGeocode: boolean;
+  }
+): Promise<{
+  location: string | null;
+  placeName: string | null;
+  country: string | null;
+  province: string | null;
+  city: string | null;
+  district: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  geocodeStatus: GeocodeStatus;
+}> {
+  const loc = params.location?.trim() || null;
+
+  if (params.latitude != null && params.longitude != null) {
+    const fallback = extractCityFromLocation(loc);
+    return {
+      location: loc,
+      placeName: params.placeName?.trim() || null,
+      country: params.country?.trim() || fallback.country,
+      province: params.province?.trim() || fallback.province,
+      city: params.city?.trim() || fallback.city,
+      district: params.district?.trim() || null,
+      latitude: params.latitude,
+      longitude: params.longitude,
+      geocodeStatus: 'manual',
+    };
+  }
+
+  if (!loc) {
+    return {
+      location: null,
+      placeName: null,
+      country: null,
+      province: null,
+      city: null,
+      district: null,
+      latitude: null,
+      longitude: null,
+      geocodeStatus: 'none',
+    };
+  }
+
+  const fallback = extractCityFromLocation(loc);
+
+  if (!params.autoGeocode) {
+    return {
+      location: loc,
+      placeName: params.placeName?.trim() || null,
+      country: params.country?.trim() || fallback.country,
+      province: params.province?.trim() || fallback.province,
+      city: params.city?.trim() || fallback.city,
+      district: params.district?.trim() || null,
+      latitude: null,
+      longitude: null,
+      geocodeStatus: 'none',
+    };
+  }
+
+  const settings = getAppSettings(dbCtx, config);
+  const geo = await geocodeLocation(dbCtx, config, loc, {
+    provider: settings.geocoderProvider,
+  });
+  const best = geo.candidates[0];
+  if (best) {
+    return {
+      location: loc,
+      placeName: params.placeName?.trim() || best.placeName || null,
+      country: params.country?.trim() || best.country || fallback.country,
+      province: params.province?.trim() || best.province || fallback.province,
+      city: params.city?.trim() || best.city || fallback.city,
+      district: params.district?.trim() || best.district || null,
+      latitude: best.latitude,
+      longitude: best.longitude,
+      geocodeStatus: geo.status,
+    };
+  }
+
+  return {
+    location: loc,
+    placeName: params.placeName?.trim() || null,
+    country: params.country?.trim() || fallback.country,
+    province: params.province?.trim() || fallback.province,
+    city: params.city?.trim() || fallback.city,
+    district: params.district?.trim() || null,
+    latitude: null,
+    longitude: null,
+    geocodeStatus: 'failed',
+  };
+}
+
+export async function createEntry(
+  dbCtx: DbContext,
+  config: ServerConfig,
+  input: CreateEntryInput
+): Promise<{ entry: EntryDTO; created: boolean }> {
+  // Idempotent clientId check
+  if (input.clientId) {
+    const existing = dbCtx.sqlite
+      .prepare('SELECT * FROM entries WHERE client_id = ? LIMIT 1')
+      .get(input.clientId) as EntryRow | undefined;
+    if (existing) {
+      const [hydrated] = hydrateEntries(dbCtx, [existing]);
+      if (hydrated) return { entry: hydrated, created: false };
+    }
+  }
+
+  const mediaItems =
+    input.mediaItems ??
+    (input.mediaIds ? input.mediaIds.map((mediaId) => ({ mediaId })) : []);
+
+  const contentMd = input.contentMd ?? '';
+  const contentPlain = markdownToPlainText(contentMd);
+  const entryMonthDay = input.entryDate.slice(5, 10);
+
+  const geo = await resolveGeoFields(dbCtx, config, {
+    location: input.location ?? null,
+    placeName: input.placeName ?? null,
+    country: input.country ?? null,
+    province: input.province ?? null,
+    city: input.city ?? null,
+    district: input.district ?? null,
+    latitude: input.latitude ?? null,
+    longitude: input.longitude ?? null,
+    autoGeocode: input.autoGeocode !== false,
+  });
+
+  const now = new Date().toISOString();
+  const id = ulid();
+
+  const tx = dbCtx.sqlite.transaction(() => {
+    const maxSortRow = dbCtx.sqlite
+      .prepare('SELECT COALESCE(MAX(sort_order), -1) as max_sort FROM entries WHERE entry_date = ?')
+      .get(input.entryDate) as { max_sort: number };
+
+    dbCtx.sqlite
+      .prepare(
+        `INSERT INTO entries (
+           id, entry_date, entry_month_day, entry_time, title, content_md, content_plain,
+           weather, location, place_name, country, province, city, district,
+           latitude, longitude, geocode_status, source, client_id, legacy_meta_json,
+           pinned, sort_order, created_at, updated_at, deleted_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, NULL)`
+      )
+      .run(
+        id,
+        input.entryDate,
+        entryMonthDay,
+        input.entryTime ?? null,
+        input.title?.trim() || null,
+        contentMd,
+        contentPlain,
+        input.weather?.trim() || null,
+        geo.location,
+        geo.placeName,
+        geo.country,
+        geo.province,
+        geo.city,
+        geo.district,
+        geo.latitude,
+        geo.longitude,
+        geo.geocodeStatus,
+        input.source ?? 'web',
+        input.clientId ?? null,
+        input.pinned ? 1 : 0,
+        maxSortRow.max_sort + 1,
+        now,
+        now
+      );
+
+    if (input.tags && input.tags.length > 0) {
+      syncEntryTags(dbCtx, id, input.tags, now);
+    }
+    if (mediaItems.length > 0) {
+      syncEntryMedia(dbCtx, id, mediaItems);
+    }
+  });
+
+  tx();
+
+  const row = dbCtx.sqlite.prepare('SELECT * FROM entries WHERE id = ?').get(id) as EntryRow;
+  const [hydrated] = hydrateEntries(dbCtx, [row]);
+  return { entry: hydrated!, created: true };
+}
+
+export async function updateEntry(
+  dbCtx: DbContext,
+  config: ServerConfig,
+  id: string,
+  input: UpdateEntryInput
+): Promise<EntryDTO | null> {
+  const existing = dbCtx.sqlite
+    .prepare('SELECT * FROM entries WHERE id = ? AND deleted_at IS NULL LIMIT 1')
+    .get(id) as EntryRow | undefined;
+
+  if (!existing) return null;
+
+  const entryDate = input.entryDate ?? existing.entry_date;
+  const entryMonthDay = entryDate.slice(5, 10);
+  const entryTime = input.entryTime !== undefined ? input.entryTime : existing.entry_time;
+  const title = input.title !== undefined ? input.title?.trim() || null : existing.title;
+  const contentMd = input.contentMd !== undefined ? input.contentMd : existing.content_md;
+  const contentPlain =
+    input.contentMd !== undefined ? markdownToPlainText(contentMd) : existing.content_plain;
+  const weather = input.weather !== undefined ? input.weather?.trim() || null : existing.weather;
+  const pinned = input.pinned !== undefined ? (input.pinned ? 1 : 0) : existing.pinned;
+
+  const locationChanged = input.location !== undefined && (input.location?.trim() || null) !== existing.location;
+  const coordsProvided = input.latitude !== undefined || input.longitude !== undefined;
+
+  let geo = {
+    location: existing.location,
+    placeName: existing.place_name,
+    country: existing.country,
+    province: existing.province,
+    city: existing.city,
+    district: existing.district,
+    latitude: existing.latitude,
+    longitude: existing.longitude,
+    geocodeStatus: existing.geocode_status as GeocodeStatus,
+  };
+
+  if (coordsProvided || locationChanged) {
+    const nextLat =
+      input.latitude !== undefined
+        ? input.latitude
+        : locationChanged
+          ? null
+          : existing.latitude;
+    const nextLng =
+      input.longitude !== undefined
+        ? input.longitude
+        : locationChanged
+          ? null
+          : existing.longitude;
+    const nextLocation = input.location !== undefined ? input.location : existing.location;
+
+    geo = await resolveGeoFields(dbCtx, config, {
+      location: nextLocation,
+      placeName: input.placeName !== undefined ? input.placeName : locationChanged ? null : existing.place_name,
+      country: input.country !== undefined ? input.country : locationChanged ? null : existing.country,
+      province: input.province !== undefined ? input.province : locationChanged ? null : existing.province,
+      city: input.city !== undefined ? input.city : locationChanged ? null : existing.city,
+      district: input.district !== undefined ? input.district : locationChanged ? null : existing.district,
+      latitude: nextLat,
+      longitude: nextLng,
+      autoGeocode: input.autoGeocode !== false,
+    });
+  } else {
+    if (input.placeName !== undefined) geo.placeName = input.placeName?.trim() || null;
+    if (input.country !== undefined) geo.country = input.country?.trim() || null;
+    if (input.province !== undefined) geo.province = input.province?.trim() || null;
+    if (input.city !== undefined) geo.city = input.city?.trim() || null;
+    if (input.district !== undefined) geo.district = input.district?.trim() || null;
+  }
+
+  const now = new Date().toISOString();
+
+  const tx = dbCtx.sqlite.transaction(() => {
+    dbCtx.sqlite
+      .prepare(
+        `UPDATE entries
+         SET entry_date = ?, entry_month_day = ?, entry_time = ?, title = ?,
+             content_md = ?, content_plain = ?, weather = ?,
+             location = ?, place_name = ?, country = ?, province = ?, city = ?, district = ?,
+             latitude = ?, longitude = ?, geocode_status = ?,
+             pinned = ?, updated_at = ?
+         WHERE id = ?`
+      )
+      .run(
+        entryDate,
+        entryMonthDay,
+        entryTime,
+        title,
+        contentMd,
+        contentPlain,
+        weather,
+        geo.location,
+        geo.placeName,
+        geo.country,
+        geo.province,
+        geo.city,
+        geo.district,
+        geo.latitude,
+        geo.longitude,
+        geo.geocodeStatus,
+        pinned,
+        now,
+        id
+      );
+
+    if (input.tags !== undefined) {
+      syncEntryTags(dbCtx, id, input.tags, now);
+    }
+
+    if (input.mediaItems !== undefined) {
+      syncEntryMedia(dbCtx, id, input.mediaItems);
+    } else if (input.mediaIds !== undefined) {
+      syncEntryMedia(
+        dbCtx,
+        id,
+        input.mediaIds.map((mediaId) => ({ mediaId }))
+      );
+    }
+  });
+
+  tx();
+
+  const updated = dbCtx.sqlite.prepare('SELECT * FROM entries WHERE id = ?').get(id) as EntryRow;
+  const [hydrated] = hydrateEntries(dbCtx, [updated]);
+  return hydrated ?? null;
+}
+
+export function deleteEntry(dbCtx: DbContext, id: string, permanent: boolean): boolean {
+  const existing = dbCtx.sqlite
+    .prepare('SELECT id, deleted_at FROM entries WHERE id = ? LIMIT 1')
+    .get(id) as { id: string; deleted_at: string | null } | undefined;
+
+  if (!existing) return false;
+
+  if (permanent) {
+    dbCtx.sqlite.prepare('DELETE FROM entries WHERE id = ?').run(id);
+  } else {
+    const now = new Date().toISOString();
+    dbCtx.sqlite
+      .prepare('UPDATE entries SET deleted_at = ?, updated_at = ? WHERE id = ?')
+      .run(now, now, id);
+  }
+  return true;
+}
+
+export function restoreEntry(dbCtx: DbContext, id: string): EntryDTO | null {
+  const existing = dbCtx.sqlite
+    .prepare('SELECT * FROM entries WHERE id = ? AND deleted_at IS NOT NULL LIMIT 1')
+    .get(id) as EntryRow | undefined;
+
+  if (!existing) return null;
+
+  const now = new Date().toISOString();
+  dbCtx.sqlite
+    .prepare('UPDATE entries SET deleted_at = NULL, updated_at = ? WHERE id = ?')
+    .run(now, id);
+
+  const restored = dbCtx.sqlite.prepare('SELECT * FROM entries WHERE id = ?').get(id) as EntryRow;
+  const [hydrated] = hydrateEntries(dbCtx, [restored]);
+  return hydrated ?? null;
+}
+
+export function getMissingGeoEntries(dbCtx: DbContext, limit = 100): MissingGeoEntryDTO[] {
+  const rows = dbCtx.sqlite
+    .prepare(
+      `SELECT id, entry_date, location, city, geocode_status, content_plain
+       FROM entries
+       WHERE deleted_at IS NULL
+         AND location IS NOT NULL AND TRIM(location) != ''
+         AND (latitude IS NULL OR longitude IS NULL)
+       ORDER BY entry_date DESC
+       LIMIT ?`
+    )
+    .all(limit) as Array<{
+    id: string;
+    entry_date: string;
+    location: string;
+    city: string | null;
+    geocode_status: string;
+    content_plain: string;
+  }>;
+
+  return rows.map((r) => ({
+    id: r.id,
+    entryDate: r.entry_date,
+    location: r.location,
+    city: r.city,
+    geocodeStatus: r.geocode_status as GeocodeStatus,
+    excerpt: buildExcerpt(r.content_plain, 90),
+  }));
+}
+
+export async function backfillGeocodeEntries(
+  dbCtx: DbContext,
+  config: ServerConfig,
+  limit = 30,
+  provider?: 'amap' | 'nominatim'
+): Promise<BackfillGeocodeResultDTO> {
+  const rows = dbCtx.sqlite
+    .prepare(
+      `SELECT id, entry_date, location, city
+       FROM entries
+       WHERE deleted_at IS NULL
+         AND location IS NOT NULL AND TRIM(location) != ''
+         AND (latitude IS NULL OR longitude IS NULL)
+       ORDER BY entry_date DESC
+       LIMIT ?`
+    )
+    .all(limit) as Array<{
+    id: string;
+    entry_date: string;
+    location: string;
+    city: string | null;
+  }>;
+
+  const settings = getAppSettings(dbCtx, config);
+  const chosenProvider = provider ?? settings.geocoderProvider;
+  const updateStmt = dbCtx.sqlite.prepare(
+    `UPDATE entries
+     SET place_name = COALESCE(?, place_name),
+         country = COALESCE(?, country),
+         province = COALESCE(?, province),
+         city = COALESCE(?, city),
+         district = COALESCE(?, district),
+         latitude = ?, longitude = ?, geocode_status = ?, updated_at = ?
+     WHERE id = ?`
+  );
+
+  let resolved = 0;
+  let failed = 0;
+  const items: BackfillGeocodeResultDTO['items'] = [];
+
+  for (const row of rows) {
+    const res = await geocodeLocation(dbCtx, config, row.location, {
+      provider: chosenProvider,
+    });
+    const best = res.candidates[0];
+    const now = new Date().toISOString();
+    if (best) {
+      updateStmt.run(
+        best.placeName,
+        best.country,
+        best.province,
+        best.city,
+        best.district,
+        best.latitude,
+        best.longitude,
+        res.status,
+        now,
+        row.id
+      );
+      resolved += 1;
+      items.push({
+        entryId: row.id,
+        entryDate: row.entry_date,
+        location: row.location,
+        status: res.status,
+        city: best.city ?? row.city,
+        placeName: best.placeName,
+      });
+    } else {
+      updateStmt.run(null, null, null, null, null, null, null, 'failed', now, row.id);
+      failed += 1;
+      items.push({
+        entryId: row.id,
+        entryDate: row.entry_date,
+        location: row.location,
+        status: 'failed',
+        city: row.city,
+        placeName: null,
+      });
+    }
+  }
+
+  const remainingRow = dbCtx.sqlite
+    .prepare(
+      `SELECT COUNT(*) as cnt
+       FROM entries
+       WHERE deleted_at IS NULL
+         AND location IS NOT NULL AND TRIM(location) != ''
+         AND (latitude IS NULL OR longitude IS NULL)`
+    )
+    .get() as { cnt: number };
+
+  return {
+    processed: rows.length,
+    resolved,
+    failed,
+    remaining: remainingRow.cnt,
+    items,
+  };
 }

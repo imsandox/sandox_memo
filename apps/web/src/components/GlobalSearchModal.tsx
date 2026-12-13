@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Image as ImageIcon, MapPin, Search, Tag, X } from 'lucide-react';
+import { Calendar, Image as ImageIcon, MapPin, Search, Star, Tag, X } from 'lucide-react';
 import type { EntryDTO, TagDTO } from '@sandox-memo/shared';
 import { api } from '../lib/api.js';
 
@@ -45,7 +45,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [tagMode, setTagMode] = useState<'and' | 'or'>('and');
   const [hasMedia, setHasMedia] = useState<boolean | undefined>(undefined);
+  const [pinnedOnly, setPinnedOnly] = useState<boolean>(false);
   const [year, setYear] = useState<string>('');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
   const [city, setCity] = useState('');
   const [results, setResults] = useState<EntryDTO[]>([]);
   const [total, setTotal] = useState(0);
@@ -72,7 +75,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       q.trim().length > 0 ||
       selectedTags.length > 0 ||
       hasMedia !== undefined ||
+      pinnedOnly ||
       year.length === 4 ||
+      fromDate.length === 10 ||
+      toDate.length === 10 ||
       city.trim().length > 0;
 
     if (!hasAnyFilter) {
@@ -89,7 +95,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           tags: selectedTags.length > 0 ? selectedTags : undefined,
           tagMode,
           hasMedia,
-          year: year.length === 4 ? Number(year) : undefined,
+          pinned: pinnedOnly ? true : undefined,
+          year: !fromDate && !toDate && year.length === 4 ? Number(year) : undefined,
+          from: fromDate.length === 10 ? fromDate : undefined,
+          to: toDate.length === 10 ? toDate : undefined,
           city: city.trim() || undefined,
           limit: 15,
         });
@@ -104,7 +113,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }, 180);
 
     return () => clearTimeout(timer);
-  }, [open, q, selectedTags, tagMode, hasMedia, year, city]);
+  }, [open, q, selectedTags, tagMode, hasMedia, pinnedOnly, year, fromDate, toDate, city]);
 
   if (!open) return null;
 
@@ -120,7 +129,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     if (selectedTags.length > 0) sp.set('tags', selectedTags.join(','));
     if (selectedTags.length > 1) sp.set('tagMode', tagMode);
     if (hasMedia !== undefined) sp.set('hasMedia', String(hasMedia));
-    if (year.length === 4) sp.set('year', year);
+    if (pinnedOnly) sp.set('pinned', 'true');
+    if (fromDate.length === 10) sp.set('from', fromDate);
+    if (toDate.length === 10) sp.set('to', toDate);
+    if (!fromDate && !toDate && year.length === 4) sp.set('year', year);
     if (city.trim()) sp.set('city', city.trim());
     onClose();
     navigate(`/${sp.toString() ? `?${sp.toString()}` : ''}`);
@@ -170,9 +182,37 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <input
                 type="text"
                 value={year}
-                onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onChange={(e) => {
+                  setYear(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setFromDate('');
+                  setToDate('');
+                }}
                 placeholder="年份(如2025)"
                 className="w-20 bg-transparent focus:outline-none tabular-nums"
+              />
+            </div>
+
+            <div className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-[#13161B] border border-gray-200 dark:border-[#232830] px-2 py-1 tabular-nums">
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  if (e.target.value) setYear('');
+                }}
+                title="开始日期"
+                className="bg-transparent focus:outline-none text-[11px]"
+              />
+              <span className="text-gray-400">~</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  if (e.target.value) setYear('');
+                }}
+                title="结束日期"
+                className="bg-transparent focus:outline-none text-[11px]"
               />
             </div>
 
@@ -202,6 +242,19 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             >
               <ImageIcon className="w-3.5 h-3.5" />
               {hasMedia === true ? '仅看图文' : hasMedia === false ? '仅看纯文字' : '图文不限'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPinnedOnly((p) => !p)}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border transition ${
+                pinnedOnly
+                  ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-300'
+                  : 'bg-white dark:bg-[#13161B] border-gray-200 dark:border-[#232830] text-gray-600 dark:text-gray-400'
+              }`}
+            >
+              <Star className={`w-3.5 h-3.5 ${pinnedOnly ? 'fill-amber-400' : ''}`} />
+              仅标星
             </button>
 
             {selectedTags.length > 1 && (
@@ -245,7 +298,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             <div className="py-10 text-center text-xs text-gray-400">正在检索...</div>
           ) : results.length === 0 ? (
             <div className="py-10 text-center text-xs text-gray-400">
-              {q || selectedTags.length > 0 || year || city || hasMedia !== undefined
+              {q || selectedTags.length > 0 || year || fromDate || toDate || city || hasMedia !== undefined || pinnedOnly
                 ? '没有找到匹配的日记条目'
                 : '输入关键词或选择上方条件开始筛选'}
             </div>

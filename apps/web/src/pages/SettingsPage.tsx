@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Archive,
   Check,
   Copy,
   KeyRound,
   Laptop,
   Lock,
+  MapPin,
   Plus,
   Settings as SettingsIcon,
+  Tag,
   Trash2,
 } from 'lucide-react';
 import type {
   ApiTokenDTO,
   AppSettingsDTO,
+  GeocoderProvider,
   MapTileProvider,
   SessionDTO,
   TokenScope,
@@ -19,10 +23,16 @@ import type {
 import { api, ApiError } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useTheme, type ThemeMode } from '../context/ThemeContext.js';
+import { TagsManagementSection } from '../components/settings/TagsManagementSection.js';
+import { PlacesAndGeoSection } from '../components/settings/PlacesAndGeoSection.js';
+import { BackupAndMediaSection } from '../components/settings/BackupAndMediaSection.js';
+
+type SettingsTab = 'general' | 'tags' | 'places' | 'backup';
 
 export const SettingsPage: React.FC = () => {
   const { refresh: refreshAuth } = useAuth();
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
+  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 
   const [settings, setSettings] = useState<AppSettingsDTO | null>(null);
   const [sessions, setSessions] = useState<SessionDTO[]>([]);
@@ -134,15 +144,41 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-5 lg:py-7 space-y-6">
+    <div className="max-w-[880px] mx-auto px-4 sm:px-6 py-5 lg:py-7 space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight flex items-center gap-2">
           <SettingsIcon className="w-5 h-5 text-indigo-500" />
-          设置与安全管理
+          设置、管理与备份
         </h1>
         <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-0.5">
-          外观偏好、地图底图、管理员密码、设备会话与 CLI / Agent API Token 管理
+          外观偏好、标签与常用地点管理、安全令牌以及全量备份与恢复
         </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#E5E7EB] dark:border-[#232830] text-xs">
+        {(
+          [
+            ['general', '常规与安全', SettingsIcon],
+            ['tags', '标签管理', Tag],
+            ['places', '地点与地理', MapPin],
+            ['backup', '备份与媒体', Archive],
+          ] as Array<[SettingsTab, string, React.ComponentType<{ className?: string }>]>
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setActiveTab(key)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-lg font-medium shrink-0 border-b-2 transition ${
+              activeTab === key
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20'
+                : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" />
+            {label}
+          </button>
+        ))}
       </div>
 
       {msg && (
@@ -156,11 +192,23 @@ export const SettingsPage: React.FC = () => {
         </div>
       )}
 
+      {activeTab === 'tags' && <TagsManagementSection onFlash={flash} />}
+      {activeTab === 'places' && <PlacesAndGeoSection onFlash={flash} />}
+      {activeTab === 'backup' && (
+        <BackupAndMediaSection
+          settings={settings}
+          onSaveSettings={handleSaveSettings}
+          onFlash={flash}
+        />
+      )}
+
+      {activeTab === 'general' && (
+        <div className="space-y-6">
       {/* Appearance & Map Preferences */}
       <section className="rounded-xl bg-white dark:bg-[#13161B] border border-[#E5E7EB] dark:border-[#232830] p-5 space-y-4">
         <h2 className="text-sm font-semibold">界面与地图偏好</h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
             <label className="block text-gray-500 dark:text-gray-400 mb-1.5">外观主题</label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -188,24 +236,43 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           {settings && (
-            <div>
-              <label className="block text-gray-500 dark:text-gray-400 mb-1.5">
-                默认足迹地图底图（数据库统一存储 WGS-84）
-              </label>
-              <select
-                value={settings.mapTileProvider}
-                onChange={(e) =>
-                  void handleSaveSettings({
-                    mapTileProvider: e.target.value as MapTileProvider,
-                  })
-                }
-                className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
-              >
-                <option value="amap">高德地图（国内高速，自动 GCJ-02 渲染转换）</option>
-                <option value="carto">CartoDB Positron / DarkMatter（极简风格）</option>
-                <option value="osm">OpenStreetMap 标准底图</option>
-              </select>
-            </div>
+            <>
+              <div>
+                <label className="block text-gray-500 dark:text-gray-400 mb-1.5">
+                  默认足迹地图底图（WGS-84）
+                </label>
+                <select
+                  value={settings.mapTileProvider}
+                  onChange={(e) =>
+                    void handleSaveSettings({
+                      mapTileProvider: e.target.value as MapTileProvider,
+                    })
+                  }
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
+                >
+                  <option value="amap">高德地图（国内高速）</option>
+                  <option value="carto">CartoDB 极简</option>
+                  <option value="osm">OpenStreetMap</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-500 dark:text-gray-400 mb-1.5">
+                  地理编码服务（地名解析）
+                </label>
+                <select
+                  value={settings.geocoderProvider}
+                  onChange={(e) =>
+                    void handleSaveSettings({
+                      geocoderProvider: e.target.value as GeocoderProvider,
+                    })
+                  }
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232830] bg-[#FAFAFA] dark:bg-[#0B0D10] text-xs"
+                >
+                  <option value="amap">高德地理编码（国内高精度）</option>
+                  <option value="nominatim">OSM Nominatim（免 Key）</option>
+                </select>
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -387,6 +454,8 @@ export const SettingsPage: React.FC = () => {
           </div>
         </section>
       </div>
+        </div>
+      )}
     </div>
   );
 };

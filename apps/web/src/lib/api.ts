@@ -2,14 +2,22 @@ import type {
   ApiTokenDTO,
   AppSettingsDTO,
   AuthStatusDTO,
+  BackfillGeocodeResultDTO,
+  BackupDTO,
+  BackupVerifyPreviewDTO,
   CalendarStatsDTO,
   EntryDetailDTO,
   EntryDTO,
   GalleryMediaItemDTO,
+  GeocodeCandidateDTO,
   HeatmapResponseDTO,
   MapPointDTO,
+  MediaDTO,
+  MediaStatsDTO,
+  MissingGeoEntryDTO,
   OnThisDayResponseDTO,
   PaginatedResponse,
+  SavedPlaceDTO,
   SessionDTO,
   StatsOverviewDTO,
   TagDTO,
@@ -28,11 +36,12 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
   const res = await fetch(path, {
     credentials: 'include',
     ...init,
     headers: {
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(init?.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers ?? {}),
     },
   });
@@ -64,6 +73,7 @@ export interface EntriesQuery {
   city?: string;
   hasMedia?: boolean;
   pinned?: boolean;
+  deleted?: boolean;
   q?: string;
   cursor?: string;
   limit?: number;
@@ -153,6 +163,7 @@ export const api = {
       city: query.city,
       hasMedia: query.hasMedia,
       pinned: query.pinned,
+      deleted: query.deleted,
       q: query.q,
       cursor: query.cursor,
       limit: query.limit ?? 20,
@@ -160,6 +171,74 @@ export const api = {
     return request<PaginatedResponse<EntryDTO>>(`/api/v1/entries${qs}`);
   },
   getEntry: (id: string) => request<EntryDetailDTO>(`/api/v1/entries/${encodeURIComponent(id)}`),
+  createEntry: (payload: {
+    entryDate: string;
+    entryTime?: string | null;
+    title?: string | null;
+    contentMd: string;
+    weather?: string | null;
+    location?: string | null;
+    placeName?: string | null;
+    country?: string | null;
+    province?: string | null;
+    city?: string | null;
+    district?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    autoGeocode?: boolean;
+    tags?: string[];
+    mediaIds?: string[];
+    pinned?: boolean;
+    clientId?: string;
+  }) =>
+    request<EntryDTO>('/api/v1/entries', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateEntry: (
+    id: string,
+    payload: {
+      entryDate?: string;
+      entryTime?: string | null;
+      title?: string | null;
+      contentMd?: string;
+      weather?: string | null;
+      location?: string | null;
+      placeName?: string | null;
+      country?: string | null;
+      province?: string | null;
+      city?: string | null;
+      district?: string | null;
+      latitude?: number | null;
+      longitude?: number | null;
+      autoGeocode?: boolean;
+      tags?: string[];
+      mediaIds?: string[];
+      pinned?: boolean;
+    }
+  ) =>
+    request<EntryDTO>(`/api/v1/entries/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  deleteEntry: (id: string, permanent = false) =>
+    request<{ ok: boolean; id: string; permanent: boolean }>(
+      `/api/v1/entries/${encodeURIComponent(id)}${permanent ? '?permanent=true' : ''}`,
+      { method: 'DELETE' }
+    ),
+  restoreEntry: (id: string) =>
+    request<EntryDTO>(`/api/v1/entries/${encodeURIComponent(id)}/restore`, {
+      method: 'POST',
+    }),
+  getMissingGeoEntries: (limit = 100) =>
+    request<{ items: MissingGeoEntryDTO[]; total: number }>(
+      `/api/v1/entries/missing-geo?limit=${limit}`
+    ),
+  backfillGeocode: (limit = 30) =>
+    request<BackfillGeocodeResultDTO>('/api/v1/entries/backfill-geocode', {
+      method: 'POST',
+      body: JSON.stringify({ limit }),
+    }),
   getRandomEntries: (limit = 5) =>
     request<{ items: EntryDTO[] }>(`/api/v1/entries/random?limit=${limit}`),
   getOnThisDay: (monthDay?: string, windowDays = 0) => {
@@ -178,8 +257,138 @@ export const api = {
     });
     return request<PaginatedResponse<GalleryMediaItemDTO>>(`/api/v1/media${qs}`);
   },
+  uploadMedia: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request<MediaDTO & { deduplicated?: boolean }>('/api/v1/media', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  getMediaStats: () => request<MediaStatsDTO>('/api/v1/media/stats'),
+  deleteMedia: (id: string, force = false) =>
+    request<{ ok: boolean }>(
+      `/api/v1/media/${encodeURIComponent(id)}${force ? '?force=true' : ''}`,
+      { method: 'DELETE' }
+    ),
+  cleanupOrphanMedia: (minAgeHours = 24) =>
+    request<{ deletedCount: number; freedBytes: number }>('/api/v1/media/cleanup-orphans', {
+      method: 'POST',
+      body: JSON.stringify({ minAgeHours }),
+    }),
+  rebuildThumbs: (force = false) =>
+    request<{ rebuiltCount: number; failedCount: number }>('/api/v1/media/rebuild-thumbs', {
+      method: 'POST',
+      body: JSON.stringify({ force }),
+    }),
 
   getTags: () => request<{ items: TagDTO[] }>('/api/v1/tags'),
+  createTag: (payload: { name: string; color?: string | null; isPinned?: boolean }) =>
+    request<TagDTO>('/api/v1/tags', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateTag: (
+    id: number,
+    payload: { name?: string; color?: string | null; isPinned?: boolean }
+  ) =>
+    request<TagDTO>(`/api/v1/tags/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  mergeTags: (sourceTagId: number, targetTagId: number) =>
+    request<{ ok: boolean; targetTag: TagDTO }>('/api/v1/tags/merge', {
+      method: 'POST',
+      body: JSON.stringify({ sourceTagId, targetTagId }),
+    }),
+  deleteTag: (id: number) =>
+    request<{ ok: boolean; id: number }>(`/api/v1/tags/${id}`, {
+      method: 'DELETE',
+    }),
+
+  geocode: (query: string, cityHint?: string) =>
+    request<{
+      status: 'resolved' | 'ambiguous' | 'failed';
+      candidates: GeocodeCandidateDTO[];
+      cached: boolean;
+    }>('/api/v1/geocode', {
+      method: 'POST',
+      body: JSON.stringify({ query, cityHint }),
+    }),
+  getPlaces: () => request<{ items: SavedPlaceDTO[] }>('/api/v1/places'),
+  createPlace: (payload: {
+    alias: string;
+    keywords?: string[];
+    placeName?: string | null;
+    location?: string | null;
+    country?: string | null;
+    province?: string | null;
+    city?: string | null;
+    district?: string | null;
+    latitude: number;
+    longitude: number;
+  }) =>
+    request<SavedPlaceDTO>('/api/v1/places', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updatePlace: (
+    id: number,
+    payload: Partial<{
+      alias: string;
+      keywords: string[];
+      placeName: string | null;
+      location: string | null;
+      country: string | null;
+      province: string | null;
+      city: string | null;
+      district: string | null;
+      latitude: number;
+      longitude: number;
+    }>
+  ) =>
+    request<SavedPlaceDTO>(`/api/v1/places/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  deletePlace: (id: number) =>
+    request<{ ok: boolean; id: number }>(`/api/v1/places/${id}`, {
+      method: 'DELETE',
+    }),
+
+  getBackups: () => request<{ items: BackupDTO[]; totalBytes: number }>('/api/v1/backups'),
+  createBackup: (note?: string) =>
+    request<BackupDTO>('/api/v1/backups', {
+      method: 'POST',
+      body: JSON.stringify({ note }),
+    }),
+  deleteBackup: (id: string) =>
+    request<{ ok: boolean; id: string }>(`/api/v1/backups/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  verifyBackupFile: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request<BackupVerifyPreviewDTO>('/api/v1/backups/verify', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  verifyBackupById: (backupId: string) =>
+    request<BackupVerifyPreviewDTO>('/api/v1/backups/verify', {
+      method: 'POST',
+      body: JSON.stringify({ backupId }),
+    }),
+  restoreBackup: (payload: { restoreToken?: string; backupId?: string; confirmWord: string }) =>
+    request<{
+      ok: boolean;
+      preRestoreBackup: BackupDTO;
+      restoredEntries: number;
+      restoredMedia: number;
+    }>('/api/v1/backups/restore', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   getMapPoints: (query: MapPointsQuery = {}) => {
     const qs = buildSearchParams({

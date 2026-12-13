@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { loadConfig } from './config.js';
 import { bootstrapInitialAdmin, ensureDataDirectories, openDatabase } from './db/client.js';
 import { createApp } from './app.js';
+import { startBackupScheduler } from './services/backups.js';
 
 async function main() {
   const config = loadConfig();
@@ -10,6 +11,7 @@ async function main() {
   await bootstrapInitialAdmin(dbCtx, config);
 
   const app = createApp(dbCtx, config);
+  const stopScheduler = startBackupScheduler(dbCtx, config);
 
   const server = serve(
     {
@@ -24,6 +26,7 @@ async function main() {
   );
 
   const shutdown = () => {
+    stopScheduler();
     server.close(() => {
       dbCtx.sqlite.close();
       process.exit(0);
