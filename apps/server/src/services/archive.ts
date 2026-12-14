@@ -1,9 +1,40 @@
+import crypto from 'node:crypto';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Readable, Transform, type Writable } from 'node:stream';
 import zlib from 'node:zlib';
 
 export interface ArchiveEntry {
   name: string; // POSIX relative path, e.g. "db/memo.sqlite"
   data: Buffer;
   mtime?: Date;
+}
+
+export type TarSourceEntry =
+  | {
+      name: string;
+      data: Buffer;
+      mtime?: Date;
+    }
+  | {
+      name: string;
+      filePath: string;
+      size: number;
+      mtime?: Date;
+    };
+
+export interface ExtractedFileInfo {
+  fullPath: string;
+  sizeBytes: number;
+  sha256: string;
+}
+
+async function writeWithBackpressure(stream: Writable, chunk: Buffer): Promise<void> {
+  if (chunk.length === 0) return;
+  if (!stream.write(chunk)) {
+    await once(stream, 'drain');
+  }
 }
 
 function writeOctal(buf: Buffer, offset: number, length: number, value: number): void {
@@ -134,6 +165,300 @@ export function extractTarGz(gzBuffer: Buffer): ArchiveEntry[] {
   }
 
   return entries;
+}
+
+/**
+ * Stream files into a .tar.gz archive on disk with bounded memory and non-blocking gzip.
+ * Uses gzip level 1 by default since media assets (JPEG/PNG/WebP/MP4) are already compressed.
+ */
+export async function createTarGzToFile(
+  sources: TarSourceEntry[],
+  outputPath: string,
+  options: { level?: number } = {}
+): Promise<{ sizeBytes: number; sha256: string }> {
+  const tmpPath = `${outputPath}.tmp-${crypto.randomBytes(4).toString('hex')}`;
+  const gzip = zlib.createGzip({ level: options.level ?? 1 });
+  const archiveHash = crypto.createHash('sha256');
+  let sizeBytes = 0;
+
+  const hashTap = new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      sizeBytes += chunk.length;
+      archiveHash.update(chunk);
+      callback(null, chunk);
+    },
+  });
+
+  const outStream = fs.createWriteStream(tmpPath);
+
+  const pipelineErrorPromise = new Promise<never>((_, reject) => {
+    gzip.once('error', reject);
+    hashTap.once('error', reject);
+    outStream.once('error', reject);
+  });
+
+  const finishPromise = new Promise<void>((resolve, reject) => {
+    outStream.once('finish', resolve);
+    outStream.once('error', reject);
+    gzip.once('error', reject);
+    hashTap.once('error', reject);
+  });
+
+  gzip.pipe(hashTap).pipe(outStream);
+
+  try {
+    const writeEntries = async () => {
+      for (const src of sources) {
+        const cleanName = src.name.replace(/\\/g, '/').replace(/^\/+/, '');
+        const mtimeSec = Math.floor((src.mtime?.getTime() ?? Date.now()) / 1000);
+        const nameBuf = Buffer.from(cleanName, 'utf8');
+        const entrySize = 'data' in src ? src.data.length : src.size;
+
+        if (nameBuf.length > 100 || /[^\x20-\x7e]/.test(cleanName)) {
+          const paxPayload = buildPaxRecord('path', cleanName);
+          await writeWithBackpressure(
+            gzip,
+            buildTarHeader(`PaxHeaders/${cleanName.slice(-60)}`, paxPayload.length, mtimeSec, 'x')
+          );
+          await writeWithBackpressure(gzip, paxPayload);
+          const paxPad = (512 - (paxPayload.length % 512)) % 512;
+          if (paxPad > 0) {
+            await writeWithBackpressure(gzip, Buffer.alloc(paxPad, 0));
+          }
+        }
+
+        await writeWithBackpressure(gzip, buildTarHeader(cleanName, entrySize, mtimeSec, '0'));
+
+        if ('data' in src) {
+          await writeWithBackpressure(gzip, src.data);
+        } else {
+          let written = 0;
+          const rs = fs.createReadStream(src.filePath, { highWaterMark: 256 * 1024 });
+          for await (const rawChunk of rs) {
+            const chunk = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+            const remaining = entrySize - written;
+            if (remaining <= 0) break;
+            const slice = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk;
+            await writeWithBackpressure(gzip, slice);
+            written += slice.length;
+          }
+          if (written < entrySize) {
+            // Pad missing bytes if file shrank mid-backup to keep tar framing valid
+            await writeWithBackpressure(gzip, Buffer.alloc(entrySize - written, 0));
+          }
+        }
+
+        const pad = (512 - (entrySize % 512)) % 512;
+        if (pad > 0) {
+          await writeWithBackpressure(gzip, Buffer.alloc(pad, 0));
+        }
+      }
+
+      // Two 512-byte zero blocks mark EOF
+      await writeWithBackpressure(gzip, Buffer.alloc(1024, 0));
+      gzip.end();
+    };
+
+    await Promise.race([
+      (async () => {
+        await writeEntries();
+        await finishPromise;
+      })(),
+      pipelineErrorPromise,
+    ]);
+
+    await fs.promises.rename(tmpPath, outputPath);
+    return {
+      sizeBytes,
+      sha256: archiveHash.digest('hex'),
+    };
+  } catch (err) {
+    gzip.destroy();
+    hashTap.destroy();
+    outStream.destroy();
+    await fs.promises.rm(tmpPath, { force: true }).catch(() => {});
+    throw err;
+  }
+}
+
+/**
+ * Stream-extract a .tar.gz file or Readable stream into destDir while computing
+ * each file's SHA-256 and byte size on the fly, keeping memory usage bounded.
+ */
+export async function extractTarGzStreamToDir(
+  source: string | Readable,
+  destDir: string
+): Promise<Map<string, ExtractedFileInfo>> {
+  const resolvedDestRoot = path.resolve(destDir);
+  const extracted = new Map<string, ExtractedFileInfo>();
+  const input =
+    typeof source === 'string'
+      ? fs.createReadStream(source, { highWaterMark: 256 * 1024 })
+      : source;
+  const gunzip = zlib.createGunzip();
+
+  input.on('error', (err: Error) => {
+    gunzip.destroy(err);
+  });
+  input.pipe(gunzip);
+
+  type ParseState = 'header' | 'data' | 'padding' | 'done';
+  let state: ParseState = 'header';
+  let headerChunks: Buffer[] = [];
+  let headerBytes = 0;
+
+  let paxPath: string | null = null;
+  let currentTypeflag = '0';
+  let currentName = '';
+  let currentSize = 0;
+  let remainingData = 0;
+  let remainingPadding = 0;
+
+  let paxChunks: Buffer[] = [];
+  let currentWriteStream: fs.WriteStream | null = null;
+  let currentHash: crypto.Hash | null = null;
+  let currentFullPath = '';
+
+  const closeCurrentFile = async (): Promise<void> => {
+    if (!currentWriteStream) return;
+    const ws = currentWriteStream;
+    currentWriteStream = null;
+    await new Promise<void>((resolve, reject) => {
+      ws.once('finish', resolve);
+      ws.once('error', reject);
+      ws.end();
+    });
+    extracted.set(currentName, {
+      fullPath: currentFullPath,
+      sizeBytes: currentSize,
+      sha256: currentHash!.digest('hex'),
+    });
+    currentHash = null;
+  };
+
+  try {
+    for await (const rawChunk of gunzip) {
+      let buf = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+      let pos = 0;
+
+      while (pos < buf.length && state !== 'done') {
+        if (state === 'header') {
+          const need = 512 - headerBytes;
+          const take = Math.min(need, buf.length - pos);
+          headerChunks.push(buf.subarray(pos, pos + take));
+          headerBytes += take;
+          pos += take;
+
+          if (headerBytes < 512) continue;
+
+          const header =
+            headerChunks.length === 1 ? headerChunks[0]! : Buffer.concat(headerChunks, 512);
+          headerChunks = [];
+          headerBytes = 0;
+
+          let allZero = true;
+          for (let i = 0; i < 512; i++) {
+            if (header[i] !== 0) {
+              allZero = false;
+              break;
+            }
+          }
+          if (allZero) {
+            state = 'done';
+            break;
+          }
+
+          const rawName = header.subarray(0, 100).toString('utf8').replace(/\0.*$/, '');
+          const rawPrefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/, '');
+          const sizeOct = header.subarray(124, 136).toString('ascii').replace(/\0.*$/, '').trim();
+          currentSize = parseInt(sizeOct || '0', 8) || 0;
+          currentTypeflag = String.fromCharCode(header[156] || 48);
+
+          const fullName = paxPath ?? (rawPrefix ? `${rawPrefix}/${rawName}` : rawName);
+          if (currentTypeflag !== 'x') {
+            paxPath = null;
+          }
+
+          remainingData = currentSize;
+          remainingPadding = (512 - (currentSize % 512)) % 512;
+
+          if (currentTypeflag === 'x') {
+            paxChunks = [];
+          } else if (currentTypeflag === '0' || currentTypeflag === '\0') {
+            const norm = fullName.replace(/\\/g, '/').replace(/^\/+/, '');
+            if (!norm || norm.includes('..')) {
+              throw new Error('INVALID_ARCHIVE:备份包包含非法路径');
+            }
+            const destPath = path.resolve(resolvedDestRoot, norm);
+            if (
+              destPath !== resolvedDestRoot &&
+              !destPath.startsWith(`${resolvedDestRoot}${path.sep}`)
+            ) {
+              throw new Error('INVALID_ARCHIVE:非法目标路径');
+            }
+            await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
+            currentName = norm;
+            currentFullPath = destPath;
+            currentHash = crypto.createHash('sha256');
+            currentWriteStream = fs.createWriteStream(destPath);
+          }
+
+          if (remainingData === 0) {
+            if (currentTypeflag === '0' || currentTypeflag === '\0') {
+              await closeCurrentFile();
+            }
+            state = remainingPadding > 0 ? 'padding' : 'header';
+          } else {
+            state = 'data';
+          }
+        } else if (state === 'data') {
+          const take = Math.min(remainingData, buf.length - pos);
+          const slice = buf.subarray(pos, pos + take);
+          pos += take;
+          remainingData -= take;
+
+          if (currentTypeflag === 'x') {
+            paxChunks.push(Buffer.from(slice));
+          } else if (currentWriteStream && currentHash) {
+            currentHash.update(slice);
+            await writeWithBackpressure(currentWriteStream, slice);
+          }
+
+          if (remainingData === 0) {
+            if (currentTypeflag === 'x') {
+              const text = Buffer.concat(paxChunks).toString('utf8');
+              const m = text.match(/\d+ path=([^\n]+)\n/);
+              if (m?.[1]) paxPath = m[1];
+              paxChunks = [];
+            } else if (currentTypeflag === '0' || currentTypeflag === '\0') {
+              await closeCurrentFile();
+            }
+            state = remainingPadding > 0 ? 'padding' : 'header';
+          }
+        } else if (state === 'padding') {
+          const take = Math.min(remainingPadding, buf.length - pos);
+          pos += take;
+          remainingPadding -= take;
+          if (remainingPadding === 0) {
+            state = 'header';
+          }
+        }
+      }
+    }
+
+    if (currentWriteStream) {
+      await closeCurrentFile();
+    }
+    return extracted;
+  } catch (err) {
+    if (currentWriteStream) {
+      currentWriteStream.destroy();
+      currentWriteStream = null;
+    }
+    input.destroy();
+    gunzip.destroy();
+    throw err;
+  }
 }
 
 // Standard CRC-32 table for ZIP

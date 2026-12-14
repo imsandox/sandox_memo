@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { Readable } from 'node:stream';
+import type { ReadableStream as NodeWebReadableStream } from 'node:stream/web';
 import { Hono } from 'hono';
 import { createBackupSchema, restoreBackupSchema } from '@sandox-memo/shared';
 import type { ServerConfig } from '../config.js';
@@ -28,22 +30,34 @@ export function createBackupRoutes(dbCtx: DbContext, config: ServerConfig): Hono
       return jsonError(c, 400, 'VALIDATION_ERROR', '备份参数无效');
     }
 
-    const backup = await createBackup(dbCtx, config, 'manual', parsed.data.note);
-    return c.json(backup, 201);
+    try {
+      const backup = await createBackup(dbCtx, config, 'manual', parsed.data.note);
+      return c.json(backup, 201);
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : 'BACKUP_FAILED:备份失败';
+      const [code, message] = raw.includes(':') ? raw.split(/:(.*)/s) : ['BACKUP_FAILED', raw];
+      const status = code === 'BACKUP_IN_PROGRESS' ? 409 : 500;
+      return jsonError(c, status, code || 'BACKUP_FAILED', message || '备份失败');
+    }
   });
 
-  router.get('/backups/:id/download', requireAuth(dbCtx, 'admin'), (c) => {
+  router.get('/backups/:id/download', requireAuth(dbCtx, 'admin'), async (c) => {
     const id = c.req.param('id');
     const resolved = resolveBackupFile(dbCtx, config, id);
     if (!resolved || !fs.existsSync(resolved.fullPath)) {
       return jsonError(c, 404, 'NOT_FOUND', '备份文件不存在');
     }
 
-    const data = fs.readFileSync(resolved.fullPath);
-    return c.body(data, 200, {
-      'Content-Type': 'application/gzip',
-      'Content-Length': String(data.byteLength),
-      'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(resolved.backup.filename)}`,
+    const stat = await fs.promises.stat(resolved.fullPath);
+    const fileStream = fs.createReadStream(resolved.fullPath, { highWaterMark: 256 * 1024 });
+    const webStream = Readable.toWeb(fileStream) as unknown as globalThis.ReadableStream;
+    return new Response(webStream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/gzip',
+        'Content-Length': String(stat.size),
+        'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(resolved.backup.filename)}`,
+      },
     });
   });
 
@@ -58,7 +72,7 @@ export function createBackupRoutes(dbCtx: DbContext, config: ServerConfig): Hono
 
   router.post('/backups/verify', requireAuth(dbCtx, 'admin'), async (c) => {
     const contentType = c.req.header('content-type') ?? '';
-    let archiveBuffer: Buffer | null = null;
+    let archiveSource: string | Readable | null = null;
 
     if (contentType.includes('multipart/form-data')) {
       const body = await c.req.parseBody();
@@ -66,7 +80,10 @@ export function createBackupRoutes(dbCtx: DbContext, config: ServerConfig): Hono
       if (!(file instanceof File)) {
         return jsonError(c, 400, 'VALIDATION_ERROR', '请上传 .tar.gz 备份文件（字段名：file）');
       }
-      archiveBuffer = Buffer.from(await file.arrayBuffer());
+      if (file.size === 0) {
+        return jsonError(c, 400, 'VALIDATION_ERROR', '上传的备份文件为空');
+      }
+      archiveSource = Readable.fromWeb(file.stream() as unknown as NodeWebReadableStream);
     } else {
       const body = await c.req.json().catch(() => null);
       if (body?.backupId && typeof body.backupId === 'string') {
@@ -74,16 +91,16 @@ export function createBackupRoutes(dbCtx: DbContext, config: ServerConfig): Hono
         if (!resolved || !fs.existsSync(resolved.fullPath)) {
           return jsonError(c, 404, 'NOT_FOUND', '备份文件不存在');
         }
-        archiveBuffer = fs.readFileSync(resolved.fullPath);
+        archiveSource = resolved.fullPath;
       }
     }
 
-    if (!archiveBuffer || archiveBuffer.byteLength === 0) {
+    if (!archiveSource) {
       return jsonError(c, 400, 'VALIDATION_ERROR', '请上传备份文件或指定 backupId');
     }
 
     try {
-      const preview = verifyBackupArchive(dbCtx, archiveBuffer);
+      const preview = await verifyBackupArchive(dbCtx, archiveSource);
       return c.json(preview);
     } catch (err) {
       const raw = err instanceof Error ? err.message : 'BACKUP_VERIFY_FAILED:校验失败';

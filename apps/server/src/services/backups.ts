@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { Readable } from 'node:stream';
 import type {
   BackupDTO,
   BackupKind,
@@ -9,7 +10,13 @@ import type {
 } from '@sandox-memo/shared';
 import type { ServerConfig } from '../config.js';
 import { openDatabase, type DbContext } from '../db/client.js';
-import { createTarGz, createZip, extractTarGz, type ArchiveEntry } from './archive.js';
+import {
+  createTarGzToFile,
+  createZip,
+  extractTarGzStreamToDir,
+  type ArchiveEntry,
+  type TarSourceEntry,
+} from './archive.js';
 import { rebuildMissingThumbnails } from './media.js';
 import { getAppSettings } from './settings.js';
 
@@ -31,13 +38,26 @@ interface PendingRestore {
 
 const pendingRestores = new Map<string, PendingRestore>();
 let maintenanceLocked = false;
+let backupInProgress = false;
 
 export function isMaintenanceLocked(): boolean {
   return maintenanceLocked;
 }
 
-function sha256Buffer(buf: Buffer): string {
-  return crypto.createHash('sha256').update(buf).digest('hex');
+export function isBackupInProgress(): boolean {
+  return backupInProgress;
+}
+
+async function sha256File(filePath: string): Promise<{ sha256: string; sizeBytes: number }> {
+  const hash = crypto.createHash('sha256');
+  let sizeBytes = 0;
+  const rs = fs.createReadStream(filePath, { highWaterMark: 256 * 1024 });
+  for await (const rawChunk of rs) {
+    const chunk = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+    hash.update(chunk);
+    sizeBytes += chunk.length;
+  }
+  return { sha256: hash.digest('hex'), sizeBytes };
 }
 
 function backupSubdir(kind: BackupKind): string {
@@ -99,21 +119,26 @@ export async function createBackup(
   kind: BackupKind,
   note?: string
 ): Promise<BackupDTO> {
+  if (backupInProgress) {
+    throw new Error('BACKUP_IN_PROGRESS:当前已有备份任务正在进行，请稍候');
+  }
+
+  backupInProgress = true;
   const id = crypto.randomUUID();
   const now = new Date();
   const createdAt = now.toISOString();
   const filename = `sandox-memo-backup-${formatTimestamp(now)}-${id.slice(0, 6)}.tar.gz`;
   const targetDir = path.join(config.backupsDir, backupSubdir(kind));
-  fs.mkdirSync(targetDir, { recursive: true });
+  await fs.promises.mkdir(targetDir, { recursive: true });
   const targetPath = path.join(targetDir, filename);
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'smemo-bkp-'));
+  const tmpDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'smemo-bkp-'));
   const tmpSqlite = path.join(tmpDir, 'memo.sqlite');
 
   try {
     // Transaction-consistent online SQLite snapshot
     await dbCtx.sqlite.backup(tmpSqlite);
-    const dbBuf = fs.readFileSync(tmpSqlite);
+    const dbMeta = await sha256File(tmpSqlite);
 
     const entryCount = (
       dbCtx.sqlite.prepare('SELECT COUNT(*) as cnt FROM entries WHERE deleted_at IS NULL').get() as {
@@ -126,24 +151,34 @@ export async function createBackup(
 
     const filesManifest: BackupManifest['files'] = {
       'db/memo.sqlite': {
-        sha256: sha256Buffer(dbBuf),
-        sizeBytes: dbBuf.byteLength,
+        sha256: dbMeta.sha256,
+        sizeBytes: dbMeta.sizeBytes,
       },
     };
 
-    const archiveEntries: ArchiveEntry[] = [
-      { name: 'db/memo.sqlite', data: dbBuf, mtime: now },
+    const tarSources: TarSourceEntry[] = [
+      {
+        name: 'db/memo.sqlite',
+        filePath: tmpSqlite,
+        size: dbMeta.sizeBytes,
+        mtime: now,
+      },
     ];
 
     const assetFiles = collectFilesRecursively(config.assetsDir);
     for (const af of assetFiles) {
-      const data = fs.readFileSync(af.fullPath);
+      const meta = await sha256File(af.fullPath);
       const entryName = `assets/${af.relPath}`;
       filesManifest[entryName] = {
-        sha256: sha256Buffer(data),
-        sizeBytes: data.byteLength,
+        sha256: meta.sha256,
+        sizeBytes: meta.sizeBytes,
       };
-      archiveEntries.push({ name: entryName, data, mtime: now });
+      tarSources.push({
+        name: entryName,
+        filePath: af.fullPath,
+        size: meta.sizeBytes,
+        mtime: now,
+      });
     }
 
     const manifest: BackupManifest = {
@@ -156,13 +191,12 @@ export async function createBackup(
     };
 
     const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2), 'utf8');
-    archiveEntries.unshift({ name: 'manifest.json', data: manifestBuf, mtime: now });
+    tarSources.unshift({ name: 'manifest.json', data: manifestBuf, mtime: now });
 
-    const tarGzBuf = createTarGz(archiveEntries);
-    fs.writeFileSync(targetPath, tarGzBuf);
-
-    const archiveSha = sha256Buffer(tarGzBuf);
-    const sizeBytes = tarGzBuf.byteLength;
+    // Stream directly into .tar.gz on disk with gzip level 1 (fast & bounded memory)
+    const { sizeBytes, sha256: archiveSha } = await createTarGzToFile(tarSources, targetPath, {
+      level: 1,
+    });
 
     dbCtx.sqlite
       .prepare(
@@ -188,7 +222,8 @@ export async function createBackup(
       createdAt,
     };
   } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    backupInProgress = false;
+    await fs.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 
@@ -278,111 +313,95 @@ function cleanupExpiredRestores(): void {
   }
 }
 
-export function verifyBackupArchive(
+export async function verifyBackupArchive(
   dbCtx: DbContext,
-  archiveBuffer: Buffer
-): BackupVerifyPreviewDTO {
+  source: string | Readable
+): Promise<BackupVerifyPreviewDTO> {
   cleanupExpiredRestores();
 
-  let entries: ArchiveEntry[];
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'smemo-restore-'));
+  let extracted: Awaited<ReturnType<typeof extractTarGzStreamToDir>>;
   try {
-    entries = extractTarGz(archiveBuffer);
-  } catch {
+    extracted = await extractTarGzStreamToDir(source, tempDir);
+  } catch (err) {
+    await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    if (err instanceof Error && err.message.startsWith('INVALID_ARCHIVE:')) {
+      throw err;
+    }
     throw new Error('INVALID_ARCHIVE:无法解压备份文件，请确认是有效的 .tar.gz 包');
   }
 
-  const entryMap = new Map<string, Buffer>();
-  for (const e of entries) {
-    const norm = e.name.replace(/\\/g, '/').replace(/^\/+/, '');
-    if (norm.includes('..')) {
-      throw new Error('INVALID_ARCHIVE:备份包包含非法路径');
-    }
-    entryMap.set(norm, e.data);
-  }
-
-  const manifestBuf = entryMap.get('manifest.json');
-  if (!manifestBuf) {
-    throw new Error('INVALID_MANIFEST:备份包缺少 manifest.json');
-  }
-
-  let manifest: BackupManifest;
   try {
-    manifest = JSON.parse(manifestBuf.toString('utf8')) as BackupManifest;
-  } catch {
-    throw new Error('INVALID_MANIFEST:manifest.json 解析失败');
-  }
-
-  if (manifest.formatVersion !== 1 || !manifest.files || typeof manifest.files !== 'object') {
-    throw new Error('UNSUPPORTED_VERSION:不支持的备份格式版本');
-  }
-
-  if (!manifest.files['db/memo.sqlite']) {
-    throw new Error('INVALID_MANIFEST:备份包缺少数据库文件 db/memo.sqlite');
-  }
-
-  // Strictly verify every file's SHA-256
-  for (const [relPath, expected] of Object.entries(manifest.files)) {
-    const fileBuf = entryMap.get(relPath);
-    if (!fileBuf) {
-      throw new Error(`CHECKSUM_FAILED:缺失文件 ${relPath}`);
+    const manifestEntry = extracted.get('manifest.json');
+    if (!manifestEntry) {
+      throw new Error('INVALID_MANIFEST:备份包缺少 manifest.json');
     }
-    const actualSha = sha256Buffer(fileBuf);
-    if (actualSha !== expected.sha256) {
-      throw new Error(`CHECKSUM_FAILED:文件 ${relPath} 的 SHA-256 校验失败`);
-    }
-  }
 
-  // Stage validated files in temp dir
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'smemo-restore-'));
-  try {
-    for (const relPath of Object.keys(manifest.files)) {
-      const data = entryMap.get(relPath)!;
-      const dest = path.resolve(tempDir, relPath);
-      if (!dest.startsWith(path.resolve(tempDir))) {
-        throw new Error('INVALID_ARCHIVE:非法目标路径');
+    let manifest: BackupManifest;
+    try {
+      const raw = await fs.promises.readFile(manifestEntry.fullPath, 'utf8');
+      manifest = JSON.parse(raw) as BackupManifest;
+    } catch {
+      throw new Error('INVALID_MANIFEST:manifest.json 解析失败');
+    }
+
+    if (manifest.formatVersion !== 1 || !manifest.files || typeof manifest.files !== 'object') {
+      throw new Error('UNSUPPORTED_VERSION:不支持的备份格式版本');
+    }
+
+    if (!manifest.files['db/memo.sqlite']) {
+      throw new Error('INVALID_MANIFEST:备份包缺少数据库文件 db/memo.sqlite');
+    }
+
+    // Strictly verify every file's SHA-256 computed during streaming extraction
+    for (const [relPath, expected] of Object.entries(manifest.files)) {
+      const fileInfo = extracted.get(relPath);
+      if (!fileInfo) {
+        throw new Error(`CHECKSUM_FAILED:缺失文件 ${relPath}`);
       }
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, data);
+      if (fileInfo.sha256 !== expected.sha256) {
+        throw new Error(`CHECKSUM_FAILED:文件 ${relPath} 的 SHA-256 校验失败`);
+      }
     }
+
+    const restoreToken = crypto.randomBytes(24).toString('hex');
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+    pendingRestores.set(restoreToken, {
+      token: restoreToken,
+      tempDir,
+      manifest,
+      expiresAt,
+    });
+
+    const currentEntryCount = (
+      dbCtx.sqlite.prepare('SELECT COUNT(*) as cnt FROM entries WHERE deleted_at IS NULL').get() as {
+        cnt: number;
+      }
+    ).cnt;
+    const currentMediaCount = (
+      dbCtx.sqlite.prepare('SELECT COUNT(*) as cnt FROM media').get() as { cnt: number }
+    ).cnt;
+
+    return {
+      restoreToken,
+      expiresAt: new Date(expiresAt).toISOString(),
+      manifest: {
+        formatVersion: manifest.formatVersion,
+        appVersion: manifest.appVersion,
+        createdAt: manifest.createdAt,
+        entryCount: manifest.entryCount,
+        mediaCount: manifest.mediaCount,
+        fileCount: Object.keys(manifest.files).length,
+      },
+      currentStats: {
+        entryCount: currentEntryCount,
+        mediaCount: currentMediaCount,
+      },
+    };
   } catch (err) {
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    await fs.promises.rm(tempDir, { recursive: true, force: true }).catch(() => {});
     throw err;
   }
-
-  const restoreToken = crypto.randomBytes(24).toString('hex');
-  const expiresAt = Date.now() + 15 * 60 * 1000;
-  pendingRestores.set(restoreToken, {
-    token: restoreToken,
-    tempDir,
-    manifest,
-    expiresAt,
-  });
-
-  const currentEntryCount = (
-    dbCtx.sqlite.prepare('SELECT COUNT(*) as cnt FROM entries WHERE deleted_at IS NULL').get() as {
-      cnt: number;
-    }
-  ).cnt;
-  const currentMediaCount = (
-    dbCtx.sqlite.prepare('SELECT COUNT(*) as cnt FROM media').get() as { cnt: number }
-  ).cnt;
-
-  return {
-    restoreToken,
-    expiresAt: new Date(expiresAt).toISOString(),
-    manifest: {
-      formatVersion: manifest.formatVersion,
-      appVersion: manifest.appVersion,
-      createdAt: manifest.createdAt,
-      entryCount: manifest.entryCount,
-      mediaCount: manifest.mediaCount,
-      fileCount: Object.keys(manifest.files).length,
-    },
-    currentStats: {
-      entryCount: currentEntryCount,
-      mediaCount: currentMediaCount,
-    },
-  };
 }
 
 export async function executeRestore(
@@ -410,7 +429,7 @@ export async function executeRestore(
     if (!resolved || !fs.existsSync(resolved.fullPath)) {
       throw new Error('BACKUP_NOT_FOUND:指定的历史备份文件不存在');
     }
-    const preview = verifyBackupArchive(dbCtx, fs.readFileSync(resolved.fullPath));
+    const preview = await verifyBackupArchive(dbCtx, resolved.fullPath);
     staged = pendingRestores.get(preview.restoreToken);
   } else {
     throw new Error('MISSING_SOURCE:请提供 restoreToken 或 backupId');
@@ -685,7 +704,7 @@ export function matchesCronExpression(cron: string, date: Date): boolean {
 export function startBackupScheduler(dbCtx: DbContext, config: ServerConfig): () => void {
   let lastRunKey = '';
   const timer = setInterval(() => {
-    if (maintenanceLocked) return;
+    if (maintenanceLocked || backupInProgress) return;
     const now = new Date();
     const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
     if (key === lastRunKey) return;
