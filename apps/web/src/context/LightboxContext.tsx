@@ -76,7 +76,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
       {children}
       {isOpen && current && (
         <div
-          className="fixed inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-sm text-white select-none"
+          className="fixed inset-0 z-[1000] flex flex-col bg-black/92 backdrop-blur-sm text-white select-none"
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
           }}
